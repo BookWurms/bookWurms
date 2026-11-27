@@ -5,6 +5,8 @@
 	So an event handler for onPageOpened.
 	 */
 
+	import DropdownSearchableFields from "../lib/components/DropdownSearchableFields.svelte";
+
 	let books = $state([]);
 	// we can create variables like this, in our case its a book array
 	// State means that the variable is REACTIVE. so the variable redraws the page when it changes.
@@ -34,14 +36,15 @@
 		await loadBooks();
 	}
 
+	//refactor into components/DropdownSearchableFields.svelte
 	// Dropdown options of fields of structure books, that are tagged as 'searchable'
-	let searchableFields = $state([]);
-	//chosen option, the field we search in for our text
+	// let searchableFields = $state([]);
+	// //chosen option, the field we search in for our text
 	let optionField = $state("");
-	async function dropdownSearchableFields() {
-		const response = await fetch("/api/books/searchableFields");
-		searchableFields = await response.json();
-	}
+	// async function dropdownSearchableFields() {
+	// 	const response = await fetch("/api/books/searchableFields");
+	// 	searchableFields = await response.json();
+	// }
 
 	//text input field for text to be searched for
 	let search_text = $state("");
@@ -75,7 +78,8 @@
 	// onMount(loadBooks);
 	onMount(() => {
 		loadBooks();
-		dropdownSearchableFields();
+		//refactor into components/DropdownSearchableFields.svelte
+		// dropdownSearchableFields();
 
 		//bookmarked search URL
 		//get parameters from URL bar
@@ -112,12 +116,15 @@
 <h2>GET Books by Search</h2>
 <!-- dropdown for searchable fields/columns -->
 <!-- GORM field tag 'searchable' -->
-<select id="bookStructureField" bind:value={optionField}>
+<!-- change to use with component -->
+<!-- <select id="bookStructureField" bind:value={optionField}>
 	<option value="">Select a field</option>
 	{#each searchableFields as field}
 		<option value={field}>{field}</option>
 	{/each}
-</select>
+</select> -->
+<DropdownSearchableFields bind:optionField />
+
 <!-- text input field -->
 <input
 	type="text"

@@ -102,6 +102,7 @@ services:
     volumes:
       - ./Frontend2/src:/app/src
       - ./Frontend2/static:/app/static
+
     networks:
       - caddy_network
     ports:
