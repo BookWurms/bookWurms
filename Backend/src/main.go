@@ -37,6 +37,10 @@ func main() {
 		log.Fatal(err)
 	}
 
+	if err := database.MigrateSessions(gormDB); err != nil {
+		log.Fatal(err)
+	}
+
 	if err := database.CreateSeededBookTable(gormDB); err != nil {
 		log.Fatal(err)
 	}
