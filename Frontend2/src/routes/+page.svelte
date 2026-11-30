@@ -1,5 +1,5 @@
 <script>
-	import { onMount } from "svelte";
+	import { onMount, tick } from "svelte";
 	/* 
 	onMount is sveltes function that says "do this when the page is opened." 
 	So an event handler for onPageOpened.
@@ -40,59 +40,23 @@
 		await loadBooks();
 	}
 
-	//refactor into components/DropdownSearchableFields.svelte
 	// Dropdown options of fields of structure books, that are tagged as 'searchable'
-	// let searchableFields = $state([]);
 	// chosen option, the field we search in for our text
 	let optionField = $state("");
-	// async function dropdownSearchableFields() {
-	// 	const response = await fetch("/api/books/searchableFields");
-	// 	searchableFields = await response.json();
-	// }
 
 	//text input field for text to be searched for
 	let search_text = $state("");
-	// 	searchableFields = await response.json();
-	// }
 
 	//booklist as result of our search
 	let booksFound = $state([]);
-	
-
-	// refactor into components/SearchBooks.svelte
-	// search for text inside field in books
-	// async function searchForBooks() {
-	// 	console.log(search_text);
-	// 	const response = await fetch(
-	// 		"/api/books/search?field=" +
-	// 			encodeURIComponent(optionField) +
-	// 			"&search_text=" +
-	// 			encodeURIComponent(search_text),
-	// 	);
-
-	// 	console.log(response.status);
-	// 	booksFound = await response.json();
-	// 	console.log(" ", booksFound);
-
-	// 	//chabge URL
-	// 	history.pushState(
-	// 		null,
-	// 		"",
-	// 		"/?field=" +
-	// 			encodeURIComponent(optionField) +
-	// 			"&search_text=" +
-	// 			encodeURIComponent(search_text),
-	// 	);
-	// }
 	let searchBooksComponent;
 
 	//after this is all defined, we just call the get all books API like this.
-	// onMount(loadBooks);
-	onMount(() => {
+	//async allows a function to use await
+	// onMount(() => {
+	onMount(async() => {
 		loadBooks();
-		//refactor into components/DropdownSearchableFields.svelte
-		// dropdownSearchableFields();
-
+		
 		//bookmarked search URL
 		//get parameters from URL bar
 		const autofill__search_text = new URLSearchParams(
@@ -111,6 +75,11 @@
 			if (autofill__optionField) {
 				optionField = autofill__optionField;
 			}
+
+			//wait until child component /components/SearchBooks.svelte receives updated values
+			await tick();
+			//do search and list books
+			await searchBooksComponent.searchForBooks();
 		}
 	});
 </script>
@@ -128,35 +97,10 @@
 <h2>GET Books by Search</h2>
 <!-- dropdown for searchable fields/columns -->
 <!-- GORM field tag 'searchable' -->
-<!-- change to use with component -->
-<!-- <select id="bookStructureField" bind:value={optionField}>
-	<option value="">Select a field</option>
-	{#each searchableFields as field}
-		<option value={field}>{field}</option>
-	{/each}
-</select> -->
 <DropdownSearchableFields bind:optionField />
-
 <!-- text input field for search text-->
-<!-- refactor into components/InputFieldSearchText.svelte -->
-<!-- <input
-	type="text"
-	bind:value={search_text}
-	placeholder="Enter name"
-	onkeydown={(event) => {
-		if (event.key === "Enter") {
-			searchForBooks();
-		}
-	}}
-/> -->
 <InputFieldSearchText bind:search_text onSearch={() => searchBooksComponent.searchForBooks()} />
-
-<!-- refactor into SearchBooks.svelte -->
 <!-- call async function to get database results via /api/books/search -->
-<!-- <button onclick={searchForBooks}>Submit</button>
-{#each booksFound as book}
-	<p>{book.Title} by {book.Author}</p>
-{/each} -->
 <SearchBooks 
 	bind:this={searchBooksComponent}
 	optionField={optionField}
