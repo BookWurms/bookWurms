@@ -9,7 +9,6 @@
     placeholder="Enter text"
     onkeydown={(event) => {
         if (event.key === "Enter") {
-            // searchForBooks();
             onSearch();
         }
     }}

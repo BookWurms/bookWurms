@@ -5,8 +5,11 @@
 	So an event handler for onPageOpened.
 	 */
 
+	//declaring props
+	//props are a way for parent components to pass information to a child
 	import DropdownSearchableFields from "../lib/components/DropdownSearchableFields.svelte";
 	import InputFieldSearchText from "../lib/components/InputFieldSearchText.svelte";
+	import SearchBooks from "../lib/components/SearchBooks.svelte";
 
 	let books = $state([]);
 	// we can create variables like this, in our case its a book array
@@ -49,31 +52,39 @@
 
 	//text input field for text to be searched for
 	let search_text = $state("");
+	// 	searchableFields = await response.json();
+	// }
+
 	//booklist as result of our search
 	let booksFound = $state([]);
-	async function searchForBooks() {
-		console.log(search_text);
-		const response = await fetch(
-			"/api/books/search?field=" +
-				encodeURIComponent(optionField) +
-				"&search_text=" +
-				encodeURIComponent(search_text),
-		);
+	
 
-		console.log(response.status);
-		booksFound = await response.json();
-		console.log(" ", booksFound);
+	// refactor into components/SearchBooks.svelte
+	// search for text inside field in books
+	// async function searchForBooks() {
+	// 	console.log(search_text);
+	// 	const response = await fetch(
+	// 		"/api/books/search?field=" +
+	// 			encodeURIComponent(optionField) +
+	// 			"&search_text=" +
+	// 			encodeURIComponent(search_text),
+	// 	);
 
-		//chabge URL
-		history.pushState(
-			null,
-			"",
-			"/?field=" +
-				encodeURIComponent(optionField) +
-				"&search_text=" +
-				encodeURIComponent(search_text),
-		);
-	}
+	// 	console.log(response.status);
+	// 	booksFound = await response.json();
+	// 	console.log(" ", booksFound);
+
+	// 	//chabge URL
+	// 	history.pushState(
+	// 		null,
+	// 		"",
+	// 		"/?field=" +
+	// 			encodeURIComponent(optionField) +
+	// 			"&search_text=" +
+	// 			encodeURIComponent(search_text),
+	// 	);
+	// }
+	let searchBooksComponent;
 
 	//after this is all defined, we just call the get all books API like this.
 	// onMount(loadBooks);
@@ -138,13 +149,20 @@
 		}
 	}}
 /> -->
-<InputFieldSearchText bind:search_text onSearch={searchForBooks} />
+<InputFieldSearchText bind:search_text onSearch={() => searchBooksComponent.searchForBooks()} />
 
+<!-- refactor into SearchBooks.svelte -->
 <!-- call async function to get database results via /api/books/search -->
-<button onclick={searchForBooks}>Submit</button>
+<!-- <button onclick={searchForBooks}>Submit</button>
 {#each booksFound as book}
 	<p>{book.Title} by {book.Author}</p>
-{/each}
+{/each} -->
+<SearchBooks 
+	bind:this={searchBooksComponent}
+	optionField={optionField}
+	search_text={search_text} 
+	bind:booksFound
+/>
 
 <h2>Upload a book</h2>
 <form onsubmit={upload}>
