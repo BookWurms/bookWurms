@@ -3,10 +3,7 @@
 
     // Dropdown options of fields of structure books, that are tagged as 'searchable'
     let searchableFields = $state([]);
-
     //chosen option, the field we search in for our text
-    //change for use as proper component field = prop, that is bindable
-    // let optionField = $state("");
     let { optionField = $bindable("") } = $props();
     async function dropdownSearchableFields() {
         const response = await fetch("/api/books/searchableFields");
