@@ -6,6 +6,7 @@
 	 */
 
 	import DropdownSearchableFields from "../lib/components/DropdownSearchableFields.svelte";
+	import InputFieldSearchText from "../lib/components/InputFieldSearchText.svelte";
 
 	let books = $state([]);
 	// we can create variables like this, in our case its a book array
@@ -39,7 +40,7 @@
 	//refactor into components/DropdownSearchableFields.svelte
 	// Dropdown options of fields of structure books, that are tagged as 'searchable'
 	// let searchableFields = $state([]);
-	// //chosen option, the field we search in for our text
+	// chosen option, the field we search in for our text
 	let optionField = $state("");
 	// async function dropdownSearchableFields() {
 	// 	const response = await fetch("/api/books/searchableFields");
@@ -125,8 +126,9 @@
 </select> -->
 <DropdownSearchableFields bind:optionField />
 
-<!-- text input field -->
-<input
+<!-- text input field for search text-->
+<!-- refactor into components/InputFieldSearchText.svelte -->
+<!-- <input
 	type="text"
 	bind:value={search_text}
 	placeholder="Enter name"
@@ -135,7 +137,8 @@
 			searchForBooks();
 		}
 	}}
-/>
+/> -->
+<InputFieldSearchText bind:search_text onSearch={searchForBooks} />
 
 <!-- call async function to get database results via /api/books/search -->
 <button onclick={searchForBooks}>Submit</button>
