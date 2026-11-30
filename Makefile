@@ -12,7 +12,7 @@ DOCKER_TEST :=		$(DOCKER_PROD) --profile test
 
 GO_TEST :=			go test
 
-# local Node for the editor tooling (system Node is too old for SvelteKit 3)
+# local Node version for the node-modules-install-local Rule (VScode Svelte extension)
 NODE_VERSION :=		26.13.1
 NODE_DIR :=			.node
 NODE_BIN :=			$(CURDIR)/$(NODE_DIR)/bin
