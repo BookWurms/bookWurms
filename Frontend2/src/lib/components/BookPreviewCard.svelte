@@ -1,8 +1,7 @@
 <script>
 	import AnimatedButton from "./AnimatedButton.svelte";
 
-
-	let { title, author, description } = $props();
+	let { title, author, description, id } = $props();
 
 	function plainText(html) {
 		return new DOMParser().parseFromString(html, "text/html").body.textContent;
@@ -10,7 +9,7 @@
 </script>
 
 <div class="card">
-  <img src="src/lib/assets/cover.svg" alt="Avatar" style="width:160px; flex-shrink:0">
+  <img src="/api/books/{id}/cover" alt={title} style="width:160px; flex-shrink:0">
   <div class="container">
 	<h4 class="title">{title}</h4>
 	<h5 class="author">by {author}</h5>

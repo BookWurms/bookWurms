@@ -28,6 +28,7 @@
 <div class ="grid" style:--columns={columnCount}>
 	{#each books.slice((page - 1) * perPage, page * perPage) as book}
 		<BookPreviewCard
+		id={book.ID}
 		title={book.Title}
 		author={book.Author}
 		description={book.DescriptionHTML}
