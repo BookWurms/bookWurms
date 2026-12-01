@@ -3,7 +3,6 @@ package handlers
 import (
 	"errors"
 	"fmt"
-	"log" // BUG: for testing
 	"net/http"
 	"strings"
 	"time"
@@ -233,9 +232,6 @@ func (handler *AuthHandler) Login(ctx *gin.Context) {
 		user.PasswordHash,
 	)
 	if err != nil {
-		log.Printf("Password verification failed for user ID %d: %v", user.ID, err) // BUG: for testing
-		log.Printf("VerifyPassword error: %T: %v", err, err)                        // BUG: for testing
-
 		if errors.Is(err, auth.ErrPasswordTooLong) {
 			ctx.JSON(http.StatusUnauthorized, gin.H{
 				"error": "invalid email or password",
