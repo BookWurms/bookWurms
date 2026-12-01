@@ -2,6 +2,7 @@ package database
 
 import (
 	"archive/zip"
+	"io/fs"
 	"log"
 
 	"fmt"
@@ -137,5 +138,28 @@ func SearchBooklistInAnyField(datasbase *gorm.DB) gin.HandlerFunc {
 		datasbase.Where(field+"= ?", search_text).Find(&booklist)
 		//format result to JSON)
 		webpage_context.JSON(200, booklist)
+	}
+}
+
+// handler for getting the cover by ID. requires zipreader since epubs are compressed.
+func GetCover(db *gorm.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var book Book
+		if err := db.First(&book, c.Param("id")).Error; err != nil {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Book not found"})
+			return
+		}
+		epub, err := zip.OpenReader(filepath.Join("/books", book.Ebook))
+		if err != nil {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Cannot Open Ebook"})
+			return
+		}
+		defer epub.Close()
+		image, err := fs.ReadFile(epub, *book.Cover)
+		if err != nil {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Cover cannot be read (possibly this book has different naming convention)"})
+			return
+		}
+		c.Data(http.StatusOK, "image/jpeg", image)
 	}
 }

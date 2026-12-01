@@ -68,6 +68,7 @@ func main() {
 	bookRoutes.GET("/author", database.GetBooksByAuthor(gormDB))             // by one author
 	bookRoutes.GET("/searchableFields", database.GetFieldsTagedSearchable()) //dropdown list, searchable books
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
+	bookRoutes.GET("/:id/cover", database.GetCover(gormDB)) 			 //get the cover corresponding to the ID.
 
 	if err := runServer(":50000", router); err != nil {
 		log.Fatal(err)
