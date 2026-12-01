@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"log" // BUG: for debugging
 	"strconv"
 	"strings"
 
@@ -68,15 +69,16 @@ func HashPassword(password string) (string, error) {
 }
 
 /*
-VerifyPassword compares a stored hash with a provided password
+VerifyPassword compares a provided password with a stored hash
 and returns whether the password matches,
 or error if hash decoding fails
 */
-func VerifyPassword(encodedHash, password string) (bool, error) {
+func VerifyPassword(password, encodedHash string) (bool, error) {
 	if len(password) > maxPasswordBytes {
 		return false, ErrPasswordTooLong
 	}
 
+	log.Printf("Password hash length: %d", len(encodedHash)) // BUG
 	params, err := decodePasswordHash(encodedHash)
 	if err != nil {
 		return false, err
@@ -114,11 +116,13 @@ func decodePasswordHash(encoded string) (hashParams, error) {
 		parts[0] != "" ||
 		parts[1] != "argon2id" ||
 		!strings.HasPrefix(parts[2], "v=") {
+		log.Println("invalid hash format") // BUG: for debugging
 		return hashParams{}, ErrInvalidHash
 	}
 
 	version, err := strconv.ParseUint(strings.TrimPrefix(parts[2], "v="), 10, 32)
 	if err != nil || version != uint64(argon2.Version) {
+		log.Println("invalid hash version") // BUG
 		return hashParams{}, ErrInvalidHash
 	}
 
@@ -128,6 +132,7 @@ func decodePasswordHash(encoded string) (hashParams, error) {
 	for _, item := range strings.Split(parts[3], ",") {
 		keyValue := strings.SplitN(item, "=", 2)
 		if len(keyValue) != 2 || seen[keyValue[0]] {
+			log.Println("invalid hash params len or duplicate") // BUG
 			return hashParams{}, ErrInvalidHash
 		}
 
@@ -135,6 +140,7 @@ func decodePasswordHash(encoded string) (hashParams, error) {
 
 		value, err := strconv.ParseUint(keyValue[1], 10, 32)
 		if err != nil {
+			log.Println("invalid hash uint") // BUG
 			return hashParams{}, ErrInvalidHash
 		}
 
@@ -146,11 +152,13 @@ func decodePasswordHash(encoded string) (hashParams, error) {
 		case "p":
 			threads = value
 		default:
+			log.Println("invalid hash switch") // BUG
 			return hashParams{}, ErrInvalidHash
 		}
 	}
 
 	if len(seen) != 3 {
+		log.Println("invalid hash params count") // BUG
 		return hashParams{}, ErrInvalidHash
 	}
 
@@ -166,16 +174,19 @@ func decodePasswordHash(encoded string) (hashParams, error) {
 		time > uint64(maxTimeCost) ||
 		threads < 1 ||
 		threads > uint64(maxParallelism) {
+		log.Println("invalid hash limits") // BUG
 		return hashParams{}, ErrInvalidHash
 	}
 
 	salt, err := base64.RawStdEncoding.DecodeString(parts[4])
 	if err != nil || len(salt) != saltLength {
+		log.Println("invalid hash salt decode") // BUG
 		return hashParams{}, ErrInvalidHash
 	}
 
 	hash, err := base64.RawStdEncoding.DecodeString(parts[5])
 	if err != nil || len(hash) != keyLength {
+		log.Println("invalid hash decode") // BUG
 		return hashParams{}, ErrInvalidHash
 	}
 

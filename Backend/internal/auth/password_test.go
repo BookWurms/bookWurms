@@ -18,7 +18,7 @@ func TestHashAndVerifyPassword(t *testing.T) {
 		t.Fatalf("unexpected hash format: %s", hash)
 	}
 
-	valid, err := VerifyPassword(hash, password)
+	valid, err := VerifyPassword(password, hash)
 	if err != nil {
 		t.Fatalf("VerifyPassword returned an error: %v", err)
 	}
@@ -34,7 +34,7 @@ func TestVerifyWrongPassword(t *testing.T) {
 		t.Fatalf("HashPassword returned an error: %v", err)
 	}
 
-	valid, err := VerifyPassword(hash, "wrong password")
+	valid, err := VerifyPassword("wrong password", hash)
 	if err != nil {
 		t.Fatalf("VerifyPassword returned an error: %v", err)
 	}
@@ -63,7 +63,7 @@ func TestHashesUseDifferentSalts(t *testing.T) {
 }
 
 func TestRejectMalformedHash(t *testing.T) {
-	_, err := VerifyPassword("not a valid hash", "password")
+	_, err := VerifyPassword("password", "not a valid hash")
 	if err == nil {
 		t.Fatal("expected an error for malformed hash")
 	}
