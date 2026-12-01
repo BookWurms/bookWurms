@@ -1,16 +1,22 @@
+<script>
+	let {page = $bindable(), totalPages } = $props();
+</script>
+
 <div class="pagination">
-  <a href="#">&laquo;</a>
-  <a class="active" href="#">1</a>
-  <a href="#">2</a>
-  <a href="#">3</a>
-  <a href="#">4</a>
-  <a href="#">5</a>
-  <a href="#">6</a>
-  <a href="#">&raquo;</a>
+
+	<!-- Disables pagnation if there is only one page -->
+	{#if totalPages > 1}
+		<button onclick={() => page--} disabled={page === 1}>&laquo;</button>
+		{#each Array(totalPages) as _, i}
+			<button class:active={page === i + 1} onclick={() => (page = i + 1)}>{i + 1}</button>		
+		{/each}
+			<button onclick={() => page++} disabled={page === totalPages}>&raquo;</button>
+	{/if}
+
 </div>
 
 <style>
-.pagination a {
+.pagination button {
   color: black;
   float: left;
   padding: 8px 16px;
@@ -20,10 +26,12 @@
 	margin-bottom: 50px;
 }
 
-.pagination a.active {
+.pagination button.active {
   background-color: sienna;
   color: white;
 }
 
-.pagination a:hover:not(.active) {background-color: #ddd;}
+.pagination button:hover:not(.active) {
+	background-color: #ddd;
+	}
 </style>

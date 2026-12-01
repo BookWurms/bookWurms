@@ -2,12 +2,8 @@
 	import AnimatedButton from "./AnimatedButton.svelte";
 
 
-	// let title = "Short Fiction"
-	// let author = "Ray Bradbury"
-	// let description = "Ray Bradbury is a giant of science fiction and fantasy. His childlike imagination, yearning for Mars, and love of all that is scary, horrible, and mysterious, reverberate throughout modern speculative fiction and our culture as a whole. He has received countless awards including the Sir Arthur Clark Award, the World Fantasy Award for Life Achievement, an Emmy Award, and a National Medal of Arts. Along with terrestrial honorary street names, there are many extraterrestrial locations named in Bradbury’s honor such as Bradbury Landing, the landing site of the Mars Curiosity rover. Some of his first published stories appear in Futuria Fantasia, a fanzine he created when he was 18 years old. All of his stories published in Futuria Fantasia are included in this collection. This collection also includes stories written well into his career, like “Zero Hour,” a story that was later republished in his famous collection The Illustrated Man."
 	let { title, author, description } = $props();
 
-	// So we can remove this by grabbing the other non html description field in backend.
 	function plainText(html) {
 		return new DOMParser().parseFromString(html, "text/html").body.textContent;
 	}
@@ -19,7 +15,7 @@
 	<h4 class="title">{title}</h4>
 	<h5 class="author">by {author}</h5>
 	<p class="description">{plainText(description).slice(0, 100)}...</p>  
-	<center><AnimatedButton /></center>
+	<div class="button-row"><AnimatedButton /></div>
 	</div>
 </div>
 
@@ -38,25 +34,33 @@
 
 .container {
   padding: 0px 16px;
+	display: flex;
+	flex-direction: column;
+}
+
+.button-row {
+	justify-content: center;
+	display: flex;
+	margin-top: auto;
 }
 
 .title {
 	text-align: center;
 	padding-bottom: 0px;
-	margin-bottom: 0px;
+	padding-top: 16px;
+	margin: auto;
 }
 
 .author {
 	text-align: center;
 	padding-top: 0px;
-	margin-top: 0px;
-	margin-bottom: 15px;
+	margin: auto;
 }
 
 .description {
 	text-align: left;
 	padding-left: 16px;
-	margin: 0px;
+	margin: auto;
 }
 
 </style>

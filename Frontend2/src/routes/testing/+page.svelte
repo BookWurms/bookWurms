@@ -13,11 +13,11 @@
 </script>
 
 <BookGrid />
-
+<!-- 
 {#if books.length > 0}
 	<BookPreviewCard
 		title={books[i].Title}
 		author={books[i].Author}
 		description={books[i].DescriptionHTML}
 		/>
-{/if}
+{/if} -->
