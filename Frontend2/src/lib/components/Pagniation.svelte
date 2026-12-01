@@ -3,7 +3,6 @@
 </script>
 
 <div class="pagination">
-
 	<!-- Disables pagnation if there is only one page -->
 	{#if totalPages > 1}
 		<button onclick={() => page--} disabled={page === 1}>&laquo;</button>
@@ -12,7 +11,6 @@
 		{/each}
 			<button onclick={() => page++} disabled={page === totalPages}>&raquo;</button>
 	{/if}
-
 </div>
 
 <style>
@@ -20,8 +18,10 @@
   color: black;
   float: left;
   padding: 8px 16px;
-  text-decoration: none;
-  transition: background-color .3s;
+	border: none;
+	background: none;
+  /* text-decoration: none; */
+  transition: background-color .5s;
 	margin-top: 50px;
 	margin-bottom: 50px;
 }

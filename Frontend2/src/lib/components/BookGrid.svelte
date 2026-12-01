@@ -3,12 +3,12 @@
 	import BookPreviewCard from "./BookPreviewCard.svelte";
 	import Pagniation from "./Pagniation.svelte";
 
-	const perPage = 9;
-	let 	columnCount = 3;
+	const booksPerPage = 9;
+	let 	numberOfColumns = 3;
 
 	let books = $state([]);
 	let page = $state(1);
-	let totalPages = $derived(Math.ceil(books.length / perPage));
+	let totalPages = $derived(Math.ceil(books.length / booksPerPage));
 
 	onMount(async () => {
 		const response = await fetch("/api/books");
@@ -16,17 +16,8 @@
 	});
 </script>
 
-
-<!-- {#if books.length > 0}
-	<BookPreviewCard
-		title={books[0].Title}
-		author={books[0].Author}
-		description={books[0].DescriptionHTML}
-		/>
-{/if} -->
-
-<div class ="grid" style:--columns={columnCount}>
-	{#each books.slice((page - 1) * perPage, page * perPage) as book}
+<div class ="grid" style:--columns={numberOfColumns}>
+	{#each books.slice((page - 1) * booksPerPage, page * booksPerPage) as book}
 		<BookPreviewCard
 		id={book.ID}
 		title={book.Title}
@@ -51,8 +42,6 @@
 		margin-inline: auto;
 	}
 	.tabs {
-		display: table-row;
-		/* margin-inline: auto; */
-		
+		display: table-row;		
 	}
 </style>
