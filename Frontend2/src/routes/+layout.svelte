@@ -6,7 +6,7 @@
 	/** @type {{children: import('svelte').Snippet}} */
 	let { children } = $props();
 
-	// state of menue
+	// state of hidden side menue
 	let menueOpen = $state(false);
 </script>
 
@@ -23,7 +23,7 @@
 </main>
 
 <style>
-	/* move page to the right when menueOpen==true */
+	/* move page to the right when menue opens */
 	main {
 		transition: margin-left 0.5s;
 	}

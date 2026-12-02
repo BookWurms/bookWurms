@@ -1,16 +1,11 @@
-
 <!-- side menue for all pages -->
 <script>
     // move page on menue opening
-    // let menueOpen = $state(false);
     let {menueOpen = $bindable(false)} = $props();
 </script>
 
 <!-- html -->
 <!-- change state of menueOpen on click of button -->
-<!-- <button>  -->
-<!--   Menu -->
-<!-- </button> -->
 <!-- make only ONE button -->
 {#if !menueOpen}
     <button 
@@ -24,22 +19,9 @@
 
 <!-- make one button only -->
 {#if menueOpen}
-<!-- <p>Menue state: {menueOpen}</p> -->
-
-<!-- making it sidebar open -->
-<!-- menue -->
-<!-- {#if menueOpen}
-    <nav>
-        <a href="/">Home</a>
-    </nav>
- -->
-    <!-- close button -->
-    <!-- <button onclick={() => (menueOpen = false)}> x </button> 
-{/if} -->
-
     <nav class:sideMenueOpen={menueOpen}>
         <!-- close button -->
-        <button class="sideMenueClose"
+        <button class="sideMenueCloseButton"
             onclick={() => 
                 menueOpen = !menueOpen
             }> 
@@ -54,7 +36,6 @@
 {/if}
 
 <style>
-    /* menue hidden on menueOpen==false */
     nav {
         position:       fixed;
         top:            0;
@@ -72,7 +53,8 @@
         padding:    10px
     }
 
-    .sideMenueClose {
+    /* closing X button moves to the top rightof the menue */
+    .sideMenueCloseButton {
         position:       absolute;
         top:            10px;
         right:          10px;
