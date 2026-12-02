@@ -11,14 +11,19 @@
 <!-- <button>  -->
 <!--   Menu -->
 <!-- </button> -->
-<button
-    onclick={() => {
-        console.log("clicked");
-        menueOpen = !menueOpen;
-    }}
->
-    =
-</button>
+<!-- make only ONE button -->
+{#if !menueOpen}
+    <button 
+        onclick={() => {
+            console.log("clicked");
+            menueOpen = !menueOpen;
+        }}>
+        =
+    </button>
+{/if}
+
+<!-- make one button only -->
+{#if menueOpen}
 <!-- <p>Menue state: {menueOpen}</p> -->
 
 <!-- making it sidebar open -->
@@ -33,22 +38,20 @@
 {/if} -->
 
     <nav class:sideMenueOpen={menueOpen}>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
-        <a href="/">Home</a>
+        <!-- close button -->
+        <button class="sideMenueClose"
+            onclick={() => 
+                menueOpen = !menueOpen
+            }> 
+            X
+        </button>
 
-    <!-- close button -->
-    <button onclick={() => (menueOpen = !menueOpen)}> x </button>
+        <a href="/">Home</a>
+        <a href="/">Books</a>
+        <a href="/">Sign Uo</a>
+        <a href="/">My Account</a>
     </nav>
+{/if}
 
 <style>
     /* menue hidden on menueOpen==false */
@@ -65,7 +68,14 @@
 
     /* menu open on menueOpen==true */
     nav.sideMenueOpen {
-        width:      300px;
+        width:      130px;
+        padding:    10px
+    }
+
+    .sideMenueClose {
+        position:       absolute;
+        top:            10px;
+        right:          10px;
     }
 
     /* menue items beneath each other not in one line */
