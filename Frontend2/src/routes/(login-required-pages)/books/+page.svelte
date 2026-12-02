@@ -8,9 +8,7 @@
 		goto(`/books/${id}`);
 	}
 
-	
 	let books = $state([]);
-	let i = 3; // Testing variable for Generating a single book.
 	
 	onMount(async () => {
 		const response = await fetch("/api/books");
@@ -19,16 +17,6 @@
 	</script>
 	
 <BookGrid buttonOnClicked={openBookPage} />
-
-<!-- Generating a Single Book for Testing -->
-<!-- {#if books.length > 0}
-	<BookPreviewCard
-		id={books[i].ID}
-		title={books[i].Title}
-		author={books[i].Author}
-		description={books[i].DescriptionHTML}
-	/>
-{/if} -->
 
 <center>
 	<a href="/">back</a><br>

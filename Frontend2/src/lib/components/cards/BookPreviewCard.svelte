@@ -14,7 +14,6 @@
 	<h4 class="title">{title}</h4>
 	<h5 class="author">by {author}</h5>
 	<p class="description">{plainText(description).slice(0, 100)}...</p>  
-	<!-- <div class="button-row"><AnimatedButton {buttonOnClicked}/></div> -->
 	<div class="button-row"><AnimatedButton buttonOnClicked={() => buttonOnClicked(id)} /></div>
 	</div>
 </div>
