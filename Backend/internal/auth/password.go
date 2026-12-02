@@ -68,11 +68,11 @@ func HashPassword(password string) (string, error) {
 }
 
 /*
-VerifyPassword compares a stored hash with a provided password
+VerifyPassword compares a provided password with a stored hash
 and returns whether the password matches,
 or error if hash decoding fails
 */
-func VerifyPassword(encodedHash, password string) (bool, error) {
+func VerifyPassword(password, encodedHash string) (bool, error) {
 	if len(password) > maxPasswordBytes {
 		return false, ErrPasswordTooLong
 	}

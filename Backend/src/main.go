@@ -37,6 +37,10 @@ func main() {
 		log.Fatal(err)
 	}
 
+	if err := database.MigrateSessions(gormDB); err != nil {
+		log.Fatal(err)
+	}
+
 	if err := database.CreateSeededBookTable(gormDB); err != nil {
 		log.Fatal(err)
 	}
@@ -60,6 +64,7 @@ func main() {
 	/* Authentication routes */
 	authRoutes := apiRoutes.Group("/auth")
 	authRoutes.POST("/register", authHandler.Register)
+	authRoutes.POST("/login", authHandler.Login)
 
 	/* Book routes */
 	bookRoutes := apiRoutes.Group("/books")
@@ -67,6 +72,7 @@ func main() {
 	bookRoutes.POST("", database.UploadBook(gormDB))
 	bookRoutes.GET("/searchableFields", database.GetFieldsTagedSearchable()) //dropdown list, searchable books
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
+	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                  //get the cover corresponding to the ID.
 
 	if err := runServer(":50000", router); err != nil {
 		log.Fatal(err)

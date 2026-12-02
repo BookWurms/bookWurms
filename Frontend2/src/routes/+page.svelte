@@ -25,7 +25,7 @@
 		books = await response.json();
 	}
 
-	/* 
+	/* DropdownSearchableFields
 	You can bind an event by calling event as a parameter. so the event Upload will now do the following stuff
 	in this case its going to register our post request.
 	*/
@@ -54,9 +54,9 @@
 	//after this is all defined, we just call the get all books API like this.
 	//async allows a function to use await
 	// onMount(() => {
-	onMount(async () => {
+	onMount(async() => {
 		loadBooks();
-
+		
 		//bookmarked search URL
 		//get parameters from URL bar
 		const autofill__search_text = new URLSearchParams(
@@ -99,15 +99,12 @@
 <!-- GORM field tag 'searchable' -->
 <DropdownSearchableFields bind:optionField />
 <!-- text input field for search text-->
-<InputFieldSearchText
-	bind:search_text
-	onSearch={() => searchBooksComponent.searchForBooks()}
-/>
+<InputFieldSearchText bind:search_text onSearch={() => searchBooksComponent.searchForBooks()} />
 <!-- call async function to get database results via /api/books/search -->
-<SearchBooks
+<SearchBooks 
 	bind:this={searchBooksComponent}
-	{optionField}
-	{search_text}
+	optionField={optionField}
+	search_text={search_text} 
 	bind:booksFound
 />
 

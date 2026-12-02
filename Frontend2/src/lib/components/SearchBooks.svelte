@@ -5,17 +5,10 @@
     //search for text inside field in books
     export async function searchForBooks() {
         console.log(search_text);
-        // const response = await fetch(
-        //     "/api/books/search?field=" +
-        //         encodeURIComponent(optionField) +
-        //         "&search_text=" +
-        //         encodeURIComponent(search_text),
-        // );
-
         const response = await fetch(
-            "/api/books/search?" +
+            "/api/books/search?field=" +
                 encodeURIComponent(optionField) +
-                "=" +
+                "&search_text=" +
                 encodeURIComponent(search_text),
         );
 
@@ -27,9 +20,9 @@
         history.pushState(
             null,
             "",
-            "/?" +
+            "/?field=" +
                 encodeURIComponent(optionField) +
-                "=" +
+                "&search_text=" +
                 encodeURIComponent(search_text),
         );
     }

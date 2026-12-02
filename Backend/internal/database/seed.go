@@ -52,6 +52,7 @@ func SeedBook(db *gorm.DB, path string) error {
 	if err != nil {
 		return err
 	}
+	cover := "epub/images/cover.jpg"
 
 	book := Book{
 		Title:           meta.Metadata.Titles[0],
@@ -59,6 +60,7 @@ func SeedBook(db *gorm.DB, path string) error {
 		DescriptionHTML: &meta.Metadata.Description,
 		Ebook:           filepath.Base(path),
 		SourceURL:       &meta.Metadata.SourceURL,
+		Cover:           &cover,
 	}
 
 	return db.Clauses(clause.OnConflict{DoNothing: true}).Create(&book).Error
