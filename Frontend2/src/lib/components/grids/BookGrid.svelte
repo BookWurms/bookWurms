@@ -1,10 +1,11 @@
 <script>
 	import { onMount, tick } from "svelte";
-	import BookPreviewCard from "./BookPreviewCard.svelte";
-	import Pagniation from "./Pagniation.svelte";
+	import BookPreviewCard from "../cards/BookPreviewCard.svelte";
+	import Pagniation from "../misc/Pagniation.svelte";
 
-	const booksPerPage = 9;
-	let 	numberOfColumns = 3;
+	const booksPerPage = 6;
+	let 	numberOfColumns = 2;
+	let { buttonOnClicked } = $props();
 
 	let books = $state([]);
 	let page = $state(1);
@@ -23,6 +24,7 @@
 		title={book.Title}
 		author={book.Author}
 		description={book.DescriptionHTML}
+		{buttonOnClicked}
 		/>
 	{/each}
 </div>
