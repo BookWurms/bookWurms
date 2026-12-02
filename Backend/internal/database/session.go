@@ -12,6 +12,7 @@ var (
 	ErrInvalidSessionUserID    = errors.New("session user ID must be positive")
 	ErrInvalidSessionTokenHash = errors.New("session token hash must be 64 characters")
 	ErrInvalidSessionExpiry    = errors.New("session expiration must be set")
+	ErrEmptySessionTokenHash   = errors.New("token hash cannot be empty")
 )
 
 type Session struct {
@@ -78,4 +79,13 @@ func DeleteSessionByID(db *gorm.DB, id uint) error {
 	}
 
 	return nil
+}
+
+func DeleteSessionByTokenHash(db *gorm.DB, tokenHash string) error {
+	if tokenHash == "" {
+		return ErrEmptySessionTokenHash
+	}
+
+	return db.Where("token_hash = ?", tokenHash).
+		Delete(&Session{}).Error
 }

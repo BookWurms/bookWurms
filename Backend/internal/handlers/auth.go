@@ -17,7 +17,7 @@ import (
 
 const (
 	msgInvalidCredentials = "email or password incorrect"
-	sessionCookieName     = "session_token"
+	sessionCookieName     = "__Host-session_token"
 	sessionLifetime       = 7 * 24 * time.Hour
 )
 
@@ -291,4 +291,37 @@ func (handler *AuthHandler) Login(ctx *gin.Context) {
 		Role:      user.Role,
 		CreatedAt: user.CreatedAt,
 	})
+}
+
+func (handler *AuthHandler) Logout(ctx *gin.Context) {
+	token, err := ctx.Cookie(sessionCookieName)
+
+	if err == nil {
+		tokenHash := auth.HashSessionToken(token)
+
+		if err := database.DeleteSessionByTokenHash(handler.db, tokenHash); err != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"error": "failed to log out",
+			})
+			return
+		}
+	} else if !errors.Is(err, http.ErrNoCookie) {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": "failed to read session cookie",
+		})
+		return
+	}
+
+	ctx.SetSameSite(http.SameSiteLaxMode)
+	ctx.SetCookie(
+		sessionCookieName,
+		"",
+		-1,
+		"/",
+		"",
+		true,
+		true,
+	)
+
+	ctx.Status(http.StatusNoContent)
 }
