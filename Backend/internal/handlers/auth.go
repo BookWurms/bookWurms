@@ -16,8 +16,9 @@ import (
 )
 
 const (
-	sessionCookieName = "session_token"
-	sessionLifetime   = 7 * 24 * time.Hour
+	msgInvalidCredentials = "email or password incorrect"
+	sessionCookieName     = "session_token"
+	sessionLifetime       = 7 * 24 * time.Hour
 )
 
 type AuthHandler struct {
@@ -207,7 +208,7 @@ func (handler *AuthHandler) Login(ctx *gin.Context) {
 	// TODO: Username lookup will be added when username support is implemented
 	if !isEmail {
 		ctx.JSON(http.StatusUnauthorized, gin.H{
-			"error": "invalid email or password",
+			"error": msgInvalidCredentials,
 		})
 		return
 	}
@@ -216,7 +217,7 @@ func (handler *AuthHandler) Login(ctx *gin.Context) {
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			ctx.JSON(http.StatusUnauthorized, gin.H{
-				"error": "invalid email or password",
+				"error": msgInvalidCredentials,
 			})
 			return
 		}
@@ -234,7 +235,7 @@ func (handler *AuthHandler) Login(ctx *gin.Context) {
 	if err != nil {
 		if errors.Is(err, auth.ErrPasswordTooLong) {
 			ctx.JSON(http.StatusUnauthorized, gin.H{
-				"error": "invalid email or password",
+				"error": msgInvalidCredentials,
 			})
 			return
 		}
@@ -247,7 +248,7 @@ func (handler *AuthHandler) Login(ctx *gin.Context) {
 
 	if !passwordMatches {
 		ctx.JSON(http.StatusUnauthorized, gin.H{
-			"error": "invalid email or password",
+			"error": msgInvalidCredentials,
 		})
 		return
 	}
