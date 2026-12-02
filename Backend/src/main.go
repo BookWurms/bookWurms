@@ -8,6 +8,7 @@ import (
 
 	"src/internal/database"
 	"src/internal/handlers"
+	"src/internal/openlibrary"
 )
 
 const miB = 1 << 20
@@ -56,6 +57,7 @@ func main() {
 	router.MaxMultipartMemory = maxMemory
 
 	authHandler := handlers.NewAuthHandler(gormDB)
+	externalHandler := handlers.NewExternalBookHandler(openlibrary.NewClient())
 
 	/* API routes */
 	apiRoutes := router.Group("/api")
@@ -73,6 +75,7 @@ func main() {
 	bookRoutes.GET("/searchableFields", database.GetFieldsTagedSearchable()) //dropdown list, searchable books
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                  //get the cover corresponding to the ID.
+	bookRoutes.GET("/external", externalHandler.SearchBooks)                 // Open Library, not saved
 
 	if err := runServer(":50000", router); err != nil {
 		log.Fatal(err)
