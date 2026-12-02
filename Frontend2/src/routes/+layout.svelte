@@ -1,15 +1,34 @@
+
 <script>
 	import favicon from "#lib/assets/favicon.svg";
 	import Menue from "../lib/components/Menue.svelte";
 
 	/** @type {{children: import('svelte').Snippet}} */
 	let { children } = $props();
+
+	// state of menue
+	let menueOpen = $state(false);
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<Menue />
+<!-- side menue for all pages -->
+<Menue bind:menueOpen />
 
-{@render children()}
+<!-- move page content when menue opens -->
+<main class:menueOpen={menueOpen}>
+	{@render children()}
+</main>
+
+<style>
+	/* move page to the right when menueOpen==true */
+	main {
+		transition: margin-left 0.5s;
+	}
+
+	main.menueOpen {
+		margin-left: 300px;
+	}
+</style>

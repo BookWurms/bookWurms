@@ -1,6 +1,9 @@
+
 <!-- side menue for all pages -->
 <script>
-    let menueOpen = $state(false);
+    // move page on menue opening
+    // let menueOpen = $state(false);
+    let {menueOpen = $bindable(false)} = $props();
 </script>
 
 <!-- html -->
@@ -11,24 +14,65 @@
 <button
     onclick={() => {
         console.log("clicked");
-        menueOpen = true;
+        menueOpen = !menueOpen;
     }}
 >
     =
 </button>
-<p>Menue state: {menueOpen}</p>
+<!-- <p>Menue state: {menueOpen}</p> -->
 
+<!-- making it sidebar open -->
 <!-- menue -->
-{#if menueOpen}
+<!-- {#if menueOpen}
     <nav>
         <a href="/">Home</a>
     </nav>
+ -->
+    <!-- close button -->
+    <!-- <button onclick={() => (menueOpen = false)}> x </button> 
+{/if} -->
+
+    <nav class:sideMenueOpen={menueOpen}>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
+        <a href="/">Home</a>
 
     <!-- close button -->
-    <button onclick={() => (menueOpen = false)}> x </button>
-{/if}
+    <button onclick={() => (menueOpen = !menueOpen)}> x </button>
+    </nav>
 
 <style>
+    /* menue hidden on menueOpen==false */
+    nav {
+        position:       fixed;
+        top:            0;
+        left:           0;
+        width:          0;
+        height:         100%;
+        overflow-x:     hidden;
+        transition:     width 0.5s;
+        white-space:    nowrap;
+    }
+
+    /* menu open on menueOpen==true */
+    nav.sideMenueOpen {
+        width:      300px;
+    }
+
+    /* menue items beneath each other not in one line */
+    nav a {
+        display: block;
+    }
+
     button {
         background-color: aquamarine;
     }
