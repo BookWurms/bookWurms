@@ -15,6 +15,12 @@ import (
 	"src/internal/database"
 )
 
+const (
+	msgInvalidCredentials = "email or password incorrect"
+	sessionCookieName     = "session_token"
+	sessionLifetime       = 7 * 24 * time.Hour
+)
+
 type AuthHandler struct {
 	db *gorm.DB
 }
@@ -23,12 +29,21 @@ func NewAuthHandler(db *gorm.DB) *AuthHandler {
 	return &AuthHandler{db: db}
 }
 
+/*
+Request and response structures
+*/
+
 type registerRequest struct {
 	Email    string `json:"email" binding:"required"`
 	Password string `json:"password" binding:"required"`
 }
 
-type registerResponse struct {
+type loginRequest struct {
+	Identifier string `json:"identifier" binding:"required"`
+	Password   string `json:"password" binding:"required"`
+}
+
+type userResponse struct {
 	ID        uint              `json:"id"`
 	Email     string            `json:"email"`
 	Role      database.UserRole `json:"role"`
@@ -37,17 +52,75 @@ type registerResponse struct {
 
 var emailValidator = validator.New()
 
-func (handler *AuthHandler) Register(ctx *gin.Context) {
-	var request registerRequest
-	if err := ctx.ShouldBindJSON(&request); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{
+/*
+Shared helpers
+*/
+
+func bindJSONRequest(ctx *gin.Context, dst any) bool {
+	if err := ctx.ShouldBindJSON(dst); err != nil {
+		ctx.AbortWithStatusJSON(http.StatusBadRequest, gin.H{
 			"error": "invalid request body",
 		})
+		return false
+	}
+
+	return true
+}
+
+func normalizeAndValidateEmail(email string) (string, error) {
+	email = strings.ToLower(strings.TrimSpace(email))
+
+	if err := emailValidator.Var(email, "required,email"); err != nil {
+		return "", err
+	}
+
+	return email, nil
+}
+
+/*
+Login-specific helper
+
+Returns the normalized identifier and whether it is an email address
+*/
+
+func normalizeLoginIdentifier(identifier string) (string, bool, error) {
+	identifier = strings.TrimSpace(identifier)
+
+	if identifier == "" {
+		return "", false, errors.New("identifier cannot be empty")
+	}
+
+	if strings.ContainsRune(identifier, '@') {
+		email, err := normalizeAndValidateEmail(identifier)
+		if err != nil {
+			return "", true, err
+		}
+
+		return email, true, nil
+	}
+
+	username := strings.ToLower(identifier)
+
+	return username, false, nil
+}
+
+/*
+HTTP handlers
+*/
+
+func (handler *AuthHandler) Register(ctx *gin.Context) {
+	var request registerRequest
+	if !bindJSONRequest(ctx, &request) {
 		return
 	}
 
-	email := strings.ToLower(strings.TrimSpace(request.Email))
-	if err := emailValidator.Var(email, "required,email"); err != nil {
+	/* clear the request's password reference when the handler returns */
+	defer func() {
+		request.Password = ""
+	}()
+
+	email, err := normalizeAndValidateEmail(request.Email)
+	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": "invalid email address",
 		})
@@ -55,18 +128,15 @@ func (handler *AuthHandler) Register(ctx *gin.Context) {
 	}
 
 	if err := auth.ValidatePassword(request.Password); err != nil {
-		if errors.Is(err, auth.ErrPasswordTooShort) ||
-			errors.Is(err, auth.ErrPasswordTooLong) {
-			errMsg := fmt.Sprintf(
-				"password must contain between %d and %d characters",
-				auth.MinPasswordLength,
-				auth.MaxPasswordLength,
-			)
+		errMsg := fmt.Sprintf(
+			"password must contain between %d and %d characters",
+			auth.MinPasswordLength,
+			auth.MaxPasswordLength,
+		)
 
-			ctx.JSON(http.StatusBadRequest, gin.H{
-				"error": errMsg,
-			})
-		}
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": errMsg,
+		})
 		return
 	}
 
@@ -105,7 +175,115 @@ func (handler *AuthHandler) Register(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusCreated, registerResponse{
+	ctx.JSON(http.StatusCreated, userResponse{
+		ID:        user.ID,
+		Email:     user.Email,
+		Role:      user.Role,
+		CreatedAt: user.CreatedAt,
+	})
+}
+
+func (handler *AuthHandler) Login(ctx *gin.Context) {
+	var request loginRequest
+
+	if !bindJSONRequest(ctx, &request) {
+		return
+	}
+
+	/* Clears the request's password reference when the handler returns */
+	defer func() {
+		request.Password = ""
+	}()
+
+	identifier, isEmail, err := normalizeLoginIdentifier(request.Identifier)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": "invalid email address or username",
+		})
+		return
+	}
+
+	// TODO: Username lookup will be added when username support is implemented
+	if !isEmail {
+		ctx.JSON(http.StatusUnauthorized, gin.H{
+			"error": msgInvalidCredentials,
+		})
+		return
+	}
+
+	user, err := database.GetUserByEmail(handler.db, identifier)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			ctx.JSON(http.StatusUnauthorized, gin.H{
+				"error": msgInvalidCredentials,
+			})
+			return
+		}
+
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": "failed to retrieve user",
+		})
+		return
+	}
+
+	passwordMatches, err := auth.VerifyPassword(
+		request.Password,
+		user.PasswordHash,
+	)
+	if err != nil {
+		if errors.Is(err, auth.ErrPasswordTooLong) {
+			ctx.JSON(http.StatusUnauthorized, gin.H{
+				"error": msgInvalidCredentials,
+			})
+			return
+		}
+
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": "failed to verify credentials",
+		})
+		return
+	}
+
+	if !passwordMatches {
+		ctx.JSON(http.StatusUnauthorized, gin.H{
+			"error": msgInvalidCredentials,
+		})
+		return
+	}
+
+	/* Generate session information */
+	token := auth.GenerateSessionToken()
+	tokenHash := auth.HashSessionToken(token)
+	expiresAt := time.Now().UTC().Add(sessionLifetime)
+
+	/* Store session information */
+	session := &database.Session{
+		UserID:    user.ID,
+		TokenHash: tokenHash,
+		ExpiresAt: expiresAt,
+	}
+
+	/* Write session to database */
+	if err := database.CreateSession(handler.db, session); err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": "failed to create session",
+		})
+		return
+	}
+
+	/* Set session cookie */
+	ctx.SetSameSite(http.SameSiteLaxMode)
+	ctx.SetCookie(
+		sessionCookieName,
+		token,
+		int(sessionLifetime.Seconds()),
+		"/",
+		"",
+		true,
+		true,
+	)
+
+	ctx.JSON(http.StatusOK, userResponse{
 		ID:        user.ID,
 		Email:     user.Email,
 		Role:      user.Role,

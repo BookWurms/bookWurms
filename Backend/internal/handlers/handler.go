@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"archive/zip"
+	"io/fs"
 	"log"
 	"src/internal/database"
 	"strings"
@@ -122,4 +123,25 @@ func (bookHandler *BookHandler) UploadBook(ctx *gin.Context) {
 	database.SeedBook(bookHandler.db, dst)
 	//debug print
 	ctx.String(http.StatusOK, fmt.Sprintf("'%s' uploaded successfully", file.Filename))
+}
+
+// handler for getting the cover by ID. requires zipreader since epubs are compressed.
+func (bookHandler *BookHandler) GetCover(ctx *gin.Context) {
+	var book database.Book
+	if err := bookHandler.db.First(&book, ctx.Param("id")).Error; err != nil {
+		ctx.JSON(http.StatusNotFound, ErrorResponse{"Book not found"})
+		return
+	}
+	epub, err := zip.OpenReader(filepath.Join("/books", book.Ebook))
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, ErrorResponse{"Cannot Open Ebook"})
+		return
+	}
+	defer epub.Close()
+	image, err := fs.ReadFile(epub, *book.Cover)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, ErrorResponse{"Cover cannot be read (possibly this book has different naming convention)"})
+		return
+	}
+	ctx.Data(http.StatusOK, "image/jpeg", image)
 }

@@ -1,6 +1,7 @@
 package database
 
 import (
+	"log"
 	"time"
 
 	"gorm.io/gorm"
@@ -35,6 +36,9 @@ func autoMigrateAll(db *gorm.DB) error {
 	}
 	if err := db.AutoMigrate(&Book{}); err != nil {
 		return err
+	}
+	if err := db.AutoMigrate(&Session{}); err != nil {
+		log.Fatal(err)
 	}
 
 	return nil

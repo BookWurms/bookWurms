@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"encoding/base64"
 	"strings"
 	"testing"
 )
@@ -17,7 +18,7 @@ func TestHashAndVerifyPassword(t *testing.T) {
 		t.Fatalf("unexpected hash format: %s", hash)
 	}
 
-	valid, err := VerifyPassword(hash, password)
+	valid, err := VerifyPassword(password, hash)
 	if err != nil {
 		t.Fatalf("VerifyPassword returned an error: %v", err)
 	}
@@ -33,7 +34,7 @@ func TestVerifyWrongPassword(t *testing.T) {
 		t.Fatalf("HashPassword returned an error: %v", err)
 	}
 
-	valid, err := VerifyPassword(hash, "wrong password")
+	valid, err := VerifyPassword("wrong password", hash)
 	if err != nil {
 		t.Fatalf("VerifyPassword returned an error: %v", err)
 	}
@@ -62,7 +63,7 @@ func TestHashesUseDifferentSalts(t *testing.T) {
 }
 
 func TestRejectMalformedHash(t *testing.T) {
-	_, err := VerifyPassword("not a valid hash", "password")
+	_, err := VerifyPassword("password", "not a valid hash")
 	if err == nil {
 		t.Fatal("expected an error for malformed hash")
 	}
@@ -125,5 +126,66 @@ func TestValidatePassword(t *testing.T) {
 					err, tt.wantErr)
 			}
 		})
+	}
+}
+
+func TestGenerateSessionToken(t *testing.T) {
+	token := GenerateSessionToken()
+
+	if token == "" {
+		t.Fatal("expected a session token, got empty string")
+	}
+
+	decodedToken, err := base64.RawURLEncoding.DecodeString(token)
+	if err != nil {
+		t.Fatalf("failed to decode session token: %v", err)
+	}
+
+	if len(decodedToken) != sessionTokenSize {
+		t.Errorf("expected token to contain %d bytes, got %d",
+			sessionTokenSize, len(decodedToken))
+	}
+
+	expectedLength := base64.RawURLEncoding.EncodedLen(sessionTokenSize)
+
+	if len(token) != expectedLength {
+		t.Errorf("expected encoded token length %d, got %d",
+			expectedLength, len(token))
+	}
+}
+
+func TestGenerateSessionTokenProducesDifferentTokens(t *testing.T) {
+	token1 := GenerateSessionToken()
+	token2 := GenerateSessionToken()
+
+	if token1 == token2 {
+		t.Error("expected independently generated tokens to be different")
+	}
+}
+
+func TestHashSessionToken(t *testing.T) {
+	token := "abc"
+
+	expectedHash := "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+
+	hash := HashSessionToken(token)
+
+	if hash != expectedHash {
+		t.Errorf("expected hash %q, got %q", expectedHash, hash)
+	}
+
+	if len(hash) != 64 {
+		t.Errorf("expected hash length 64, got %d", len(hash))
+	}
+}
+
+func TestHashSessionTokenReproducibility(t *testing.T) {
+	token := "some-session-token"
+
+	hash1 := HashSessionToken(token)
+	hash2 := HashSessionToken(token)
+
+	if hash1 != hash2 {
+		t.Error("expected identical tokens to produce identical hashes")
 	}
 }

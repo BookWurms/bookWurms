@@ -51,11 +51,13 @@ func main() {
 		GET("/health", handlers.GetOk) // docker health check
 
 	apiRoutes.Group("/auth").
-		POST("/register", authHandler.Register)
+		POST("/register", authHandler.Register).
+		POST("/login", authHandler.Login)
 
 	apiRoutes.Group("/books").
 		GET("", bookHandler.GetBooks).
 		POST("", bookHandler.UploadBook).
+		GET("/:id/cover", bookHandler.GetCover).
 		GET("/external", externalHandler.SearchBooks)
 
 	if err := runServer(":50000", router); err != nil {
