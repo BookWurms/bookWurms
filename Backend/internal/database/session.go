@@ -89,3 +89,13 @@ func DeleteSessionByTokenHash(db *gorm.DB, tokenHash string) error {
 	return db.Where("token_hash = ?", tokenHash).
 		Delete(&Session{}).Error
 }
+
+func DeleteExpiredSessions(db *gorm.DB) (int64, error) {
+	result := db.Where("expires_at <= NOW()").Delete(&Session{})
+
+	if result.Error != nil {
+		return 0, result.Error
+	}
+
+	return result.RowsAffected, nil
+}
