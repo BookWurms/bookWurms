@@ -233,7 +233,7 @@ func TestDeleteSessionByIDNotFound(t *testing.T) {
 }
 
 func TestDeleteSessionByTokenHash(t *testing.T) {
-	db := openTestDB(t)
+	db := openSessionTestDB(t)
 
 	user := User{
 		Email:        fmt.Sprintf("session-test-%d@example.com", time.Now().UnixNano()),
@@ -275,7 +275,7 @@ func TestDeleteSessionByTokenHash(t *testing.T) {
 }
 
 func TestDeleteExpiredSessions(t *testing.T) {
-	db := openTestDB(t)
+	db := openSessionTestDB(t)
 
 	user := User{
 		Email:        fmt.Sprintf("cleanup-test-%d@example.com", time.Now().UnixNano()),
