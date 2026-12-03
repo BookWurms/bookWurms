@@ -3,12 +3,14 @@ package main
 import (
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
 	"src/internal/database"
 	"src/internal/handlers"
 	"src/internal/openlibrary"
+	"src/internal/maintenance"
 )
 
 const miB = 1 << 20
@@ -67,6 +69,7 @@ func main() {
 	authRoutes := apiRoutes.Group("/auth")
 	authRoutes.POST("/register", authHandler.Register)
 	authRoutes.POST("/login", authHandler.Login)
+	authRoutes.POST("/logout", authHandler.Logout)
 
 	/* Book routes */
 	bookRoutes := apiRoutes.Group("/books")
@@ -76,6 +79,9 @@ func main() {
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                  //get the cover corresponding to the ID.
 	bookRoutes.GET("/external", externalHandler.SearchBooks)                 // Open Library, not saved
+
+	/* Initialization of periodic cleanup of expired login sessions from the database */
+	go maintenance.RunSessionCleanup(gormDB, 10*time.Minute)
 
 	if err := runServer(":50000", router); err != nil {
 		log.Fatal(err)
