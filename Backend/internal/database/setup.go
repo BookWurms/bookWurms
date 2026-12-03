@@ -14,17 +14,16 @@ import (
 	"gorm.io/gorm"
 )
 
-/*
-Why return nil, err instead of fatal.log?
-because if we want to run a lot of tests later.
-fatal.log will end the program early, wheras returning only the error allows
-for the tests to continue, also log.fatal skips any cleanup like
-defer statements or db.close()
-Kind of like a try catch, so the function return the errors,
-and the main decides if its worth exiting.
-*/
-func Connect() (*gorm.DB, error) {
-	u := url.URL{
+func seedAll(db *gorm.DB, booksDir string) error {
+	if err := seedAllBooks(db, booksDir); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func Setup() (*gorm.DB, error) {
+	urlStruct := url.URL{
 		Scheme: "postgres",
 		User: url.UserPassword(os.Getenv("POSTGRES_USER"),
 			os.Getenv("POSTGRES_PASSWORD")),
@@ -32,13 +31,22 @@ func Connect() (*gorm.DB, error) {
 		Path:     os.Getenv("POSTGRES_DB"),
 		RawQuery: "sslmode=disable",
 	}
-	dsn := u.String()
 
-	gormDB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
-		TranslateError: true,
-	})
+	db, err := gorm.Open(postgres.Open(urlStruct.String()),
+		&gorm.Config{TranslateError: true})
 	if err != nil {
 		return nil, err
 	}
-	return gormDB, nil
+
+	err = autoMigrateAll(db)
+	if err != nil {
+		return nil, err
+	}
+
+	err = seedAll(db, "/books")
+	if err != nil {
+		return nil, err
+	}
+
+	return db, nil
 }

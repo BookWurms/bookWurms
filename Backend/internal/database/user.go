@@ -3,7 +3,6 @@ package database
 import (
 	"errors"
 	"strings"
-	"time"
 
 	"gorm.io/gorm"
 )
@@ -22,19 +21,6 @@ var (
 	ErrInvalidRole    = errors.New("invalid user role")
 	ErrNilUser        = errors.New("user cannot be nil")
 )
-
-type User struct {
-	ID           uint      `gorm:"primaryKey"`
-	Email        string    `gorm:"not null;uniqueIndex;size:255"`
-	PasswordHash string    `gorm:"not null" json:"-"`
-	Role         UserRole  `gorm:"type:varchar(10);not null;default:user"`
-	CreatedAt    time.Time `gorm:"not null"`
-	UpdatedAt    time.Time `gorm:"not null"`
-}
-
-func MigrateUsers(db *gorm.DB) error {
-	return db.AutoMigrate(&User{})
-}
 
 func CreateUser(db *gorm.DB, user *User) error {
 	if user == nil {

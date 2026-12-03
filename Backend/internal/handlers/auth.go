@@ -20,9 +20,7 @@ type AuthHandler struct {
 }
 
 func NewAuthHandler(db *gorm.DB) *AuthHandler {
-	return &AuthHandler{
-		db: db,
-	}
+	return &AuthHandler{db: db}
 }
 
 type registerRequest struct {

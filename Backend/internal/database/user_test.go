@@ -51,7 +51,7 @@ func openTestDB(t *testing.T) *gorm.DB {
 		t.Fatalf("refusing to run tests against database %q: database name must end in _test", databaseName)
 	}
 
-	if err := MigrateUsers(db); err != nil {
+	if err := db.AutoMigrate(&User{}); err != nil {
 		sqlDB.Close()
 		t.Fatalf("failed to migrate test database: %v", err)
 	}

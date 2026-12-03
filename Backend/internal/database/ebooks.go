@@ -23,7 +23,7 @@ type BookMetadata struct {
 	} `xml:"metadata"`
 }
 
-func ParseOPF(data []byte) (BookMetadata, error) {
+func parseOPF(data []byte) (BookMetadata, error) {
 	var meta BookMetadata
 	// xml.Unmarshal will take the raw text from xml and fill
 	// a go struct with the fields and elements, by taking and tagging
@@ -32,7 +32,7 @@ func ParseOPF(data []byte) (BookMetadata, error) {
 	return meta, err
 }
 
-func ReadOPF(path string) ([]byte, error) {
+func readOPF(path string) ([]byte, error) {
 	read, err := zip.OpenReader(path)
 	if err != nil {
 		return nil, err
@@ -43,12 +43,12 @@ func ReadOPF(path string) ([]byte, error) {
 }
 
 func SeedBook(db *gorm.DB, path string) error {
-	data, err := ReadOPF(path)
+	data, err := readOPF(path)
 	if err != nil {
 		return err
 	}
 
-	meta, err := ParseOPF(data)
+	meta, err := parseOPF(data)
 	if err != nil {
 		return err
 	}
@@ -64,7 +64,7 @@ func SeedBook(db *gorm.DB, path string) error {
 	return db.Clauses(clause.OnConflict{DoNothing: true}).Create(&book).Error
 }
 
-func SeedAllBooks(db *gorm.DB, dir string) error {
+func seedAllBooks(db *gorm.DB, dir string) error {
 	paths, err := filepath.Glob(filepath.Join(dir, "*.epub")) // get all files in a directory that contain .epub
 	if err != nil {
 		return err

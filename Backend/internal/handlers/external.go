@@ -4,7 +4,6 @@ import (
 	"context"
 	"log"
 	"net/http"
-	"strings"
 
 	"src/internal/openlibrary"
 
@@ -24,19 +23,16 @@ type ExternalBookService interface {
 }
 
 func (handler *ExternalBookHandler) SearchBooks(ctx *gin.Context) {
-	query := strings.TrimSpace(ctx.Query("q"))
-	if len(query) < 2 {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "query too short"})
-		return
-	} else if len(query) > 200 {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "query too long"})
+	search, err := normalizeSearchQuery(ctx.Query("q"))
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, ErrorResponse{err.Error()})
 		return
 	}
 
-	books, err := handler.bookService.Search(ctx.Request.Context(), query)
+	books, err := handler.bookService.Search(ctx.Request.Context(), search)
 	if err != nil {
-		log.Printf("external book search for %q failed: %v", query, err)
-		ctx.JSON(http.StatusBadGateway, gin.H{"error": "external search failed"})
+		log.Printf("external book search for %q failed: %v", search, err)
+		ctx.JSON(http.StatusBadGateway, ErrorResponse{"external search failed"})
 		return
 	}
 

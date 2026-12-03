@@ -15,36 +15,26 @@ const miB = 1 << 20
 const maxMemory = 8 * miB
 
 func runServer(addr string, handler http.Handler) error {
-	srv := &http.Server{
+	server := &http.Server{
 		Addr:    addr,
 		Handler: handler,
 	}
-	return srv.ListenAndServe()
+	return server.ListenAndServe()
 }
 
 func main() {
-	gormDB, err := database.Connect()
+	// complete setup of the database
+	db, err := database.Setup()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	sqlDB, err := gormDB.DB()
+	// raw for closing the db
+	rawSqlDb, err := db.DB()
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer sqlDB.Close()
-
-	if err := database.MigrateUsers(gormDB); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := database.CreateSeededBookTable(gormDB); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := database.SeedAllBooks(gormDB, "/books"); err != nil {
-		log.Fatal(err)
-	}
+	defer rawSqlDb.Close()
 
 	/*
 	 initialize gin server context and register handlers
@@ -52,25 +42,21 @@ func main() {
 	router := gin.Default()
 	router.MaxMultipartMemory = maxMemory
 
-	authHandler := handlers.NewAuthHandler(gormDB)
+	authHandler := handlers.NewAuthHandler(db)
+	bookHandler := handlers.NewBookHandler(db)
 	externalHandler := handlers.NewExternalBookHandler(openlibrary.NewClient())
 
-	/* API routes */
 	apiRoutes := router.Group("/api")
-	apiRoutes.GET("/health", database.GetOk) // docker health check
+	apiRoutes.
+		GET("/health", handlers.GetOk) // docker health check
 
-	/* Authentication routes */
-	authRoutes := apiRoutes.Group("/auth")
-	authRoutes.POST("/register", authHandler.Register)
+	apiRoutes.Group("/auth").
+		POST("/register", authHandler.Register)
 
-	/* Book routes */
-	bookRoutes := apiRoutes.Group("/books")
-	bookRoutes.GET("", database.GetBooks(gormDB))
-	bookRoutes.POST("", database.UploadBook(gormDB))
-	bookRoutes.GET("/author", database.GetBooksByAuthor(gormDB))             // by one author
-	bookRoutes.GET("/searchableFields", database.GetFieldsTagedSearchable()) //dropdown list, searchable books
-	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
-	bookRoutes.GET("/external", externalHandler.SearchBooks)                 // Open Library, not saved
+	apiRoutes.Group("/books").
+		GET("", bookHandler.GetBooks).
+		POST("", bookHandler.UploadBook).
+		GET("/external", externalHandler.SearchBooks)
 
 	if err := runServer(":50000", router); err != nil {
 		log.Fatal(err)
