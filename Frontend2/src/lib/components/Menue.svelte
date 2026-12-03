@@ -31,10 +31,11 @@
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M5.72 5.72a.75.75 0 0 1 1.06 0L12 10.94l5.22-5.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L13.06 12l5.22 5.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L12 13.06l-5.22 5.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L10.94 12 5.72 6.78a.75.75 0 0 1 0-1.06Z"></path></svg>
         </button>
 
-        <a href="/">Home</a>
-        <a href="/books">Books</a>
-        <a href="/">Sign Up</a>
-        <a href="/">My Account</a>
+        <a href="/feed">Feed</a>
+        <a href="/review">Post a Review</a>
+        <a href="/books">Read Our Books</a>
+        <a href="/profile" class="profileLink">My Profile</a>
+
     </nav>
 
 {/if}
@@ -44,26 +45,28 @@
         position:      fixed;
         top:            0;
         left:         0;
-        width:      240px;
+        width:      260px;
         height:   100%;
         background-color: rgb(160, 81, 45);
-        padding-left: 16px;
+        padding-left: 48px;
         padding-top: 64px;
         box-shadow: 0 16px 16px 0 black;
         border-top-right-radius: 10px;
         border-bottom-right-radius: 10px;
+        box-sizing: border-box;
+        font-size: larger;
     }
 
     /* closing X button moves to the top rightof the menue */
     .sideMenueCloseButton {
-        display: flex;
-        align-items: center;
+        display:         flex;
+        align-items:     center;
         justify-content: center;
-        position:      absolute;
-        top:            10px;
-        right:      10px;
-        border: none;
-        background: none;
+        position:        absolute;
+        top:             10px;
+        right:           10px;
+        border:          none;
+        background:      none;
     }
     /* Animation to darken the hamburger button. */
     .sideMenueCloseButton:hover {
@@ -95,6 +98,17 @@
         display: block;
         color: white;
         padding-top: 16px;
+        text-decoration: underline;
+        text-decoration-color: transparent;
+        text-decoration-inset: 50px;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 2px;
+    }
+
+    nav a:hover {
+        text-decoration-color: white;
+        text-decoration-inset: 1px;
+        transition: 0.3s;
     }
 
     button {
@@ -102,5 +116,13 @@
         width: 32px;
         height: 32px;
         border-radius: 5px;
+    }
+
+    .profileLink {
+        position: absolute;
+        bottom: 32px;
+        left: 0;
+        right: 0;
+        text-align: center;
     }
 </style>
