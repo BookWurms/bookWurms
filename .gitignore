@@ -1,5 +1,6 @@
 .env
 __*
+cookies.txt
 
 # Frontend
 node_modules/
