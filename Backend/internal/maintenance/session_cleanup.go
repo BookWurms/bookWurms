@@ -20,7 +20,7 @@ func RunSessionCleanup(db *gorm.DB, interval time.Duration) {
 		}
 
 		if deleted > 0 {
-			log.Printf("Session cleanup: deleted %d expired sessions", deleted)
+			log.Printf("Session cleanup: deleted %d expired session(s)", deleted)
 		}
 	}
 
