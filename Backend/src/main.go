@@ -70,7 +70,6 @@ func main() {
 	bookRoutes := apiRoutes.Group("/books")
 	bookRoutes.GET("", database.GetBooks(gormDB))
 	bookRoutes.POST("", database.UploadBook(gormDB))
-	bookRoutes.GET("/author", database.GetBooksByAuthor(gormDB))             // by one author
 	bookRoutes.GET("/searchableFields", database.GetFieldsTagedSearchable()) //dropdown list, searchable books
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                  //get the cover corresponding to the ID.
