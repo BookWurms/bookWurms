@@ -18,7 +18,7 @@ import (
 const (
 	msgInvalidCredentials = "email or password incorrect"
 	sessionCookieName     = "__Host-session_token"
-	sessionLifetime       = 7 * 24 * time.Hour
+	sessionLifetime       = 1 * 24 * time.Hour
 )
 
 type AuthHandler struct {
