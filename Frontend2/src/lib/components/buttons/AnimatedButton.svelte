@@ -1,3 +1,7 @@
+<script>
+	let { buttonOnClicked } = $props();
+</script>
+
 <style>
 .button {
   border-radius: 10px;
@@ -38,5 +42,5 @@
 }
 </style>
 
-<button class="button"><span>Read </span></button>
+<button class="button" onclick={buttonOnClicked}><span>Read </span></button>
 
