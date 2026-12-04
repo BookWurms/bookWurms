@@ -20,7 +20,7 @@
   padding: 8px 16px;
 	border: none;
 	background: none;
-  transition: var(--background-colourbackground-colour) .5s;
+  transition: var(--background-colour) .5s;
 	margin-top: 50px;color: var(--secondary-colour);
 	margin-bottom: 50px;
 }

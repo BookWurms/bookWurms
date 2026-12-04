@@ -20,7 +20,7 @@
 
 <style>
 .card {
-  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+  box-shadow: 0 4px 8px 0 var(--box-shadow-colour);
   transition: 0.3s;
   width: 340px;
 	display: flex;
@@ -28,7 +28,7 @@
 }
 
 .card:hover {
-  box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+  box-shadow: 0 8px 16px 0 var(--box-shadow-colour);
 }
 
 .container {
