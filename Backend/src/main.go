@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 
@@ -78,9 +79,31 @@ func main() {
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                  //get the cover corresponding to the ID.
 
-	friendRoutes := apiRoutes.Group("/friends")
+	//friendRoutes := apiRoutes.Group("/friends")
+	//friends := apiRoutes.Group("/friends", AuthMiddleware())
+	friends := apiRoutes.Group("/friends", FakeAuth()) // TODO: replace with real auth middleware
+	{
+		friends.GET("", ListFriendsHandler(GormDB))
+		friends.DELETE("/:userId", RemoveFriendHandler(GormDB))
+		friends.POST("/requests", SendFriendRequestHandler(GormDB))
+		friends.GET("/requests/incoming", ListIncomingHandler(GormDB))
+		friends.GET("/requests/outgoing", ListOutgoingHandler(GormDB))
+		friends.POST("/requests/:id/accept", AcceptFriendRequestHandler(GormDB))
+		friends.POST("/requests/:id/decline", DeclineFriendRequestHandler(GormDB))
+		friends.DELETE("/requests/:id", CancelFriendRequestHandler(GormDB))
+	}
 
 	if err := runServer(":50000", router); err != nil {
 		log.Fatal(err)
+	}
+}
+
+// DEV ONLY: pretend to be whatever user the X-User-ID header says. Delete once real auth exists.
+func FakeAuth() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if id, err := strconv.ParseUint(c.GetHeader("X-User-ID"), 10, 64); err == nil {
+			c.Set("userID", uint(id))
+		}
+		c.Next()
 	}
 }
