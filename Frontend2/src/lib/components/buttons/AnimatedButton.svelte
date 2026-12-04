@@ -5,10 +5,8 @@
 <style>
 .button {
   border-radius: 10px;
-  /* background-color: Sienna; */
   background-color: var(--background-colour);
   border: none;
-  /* color: white; */
   color: var(--secondary-colour);
   text-align: center;
   font-size: 20px;
