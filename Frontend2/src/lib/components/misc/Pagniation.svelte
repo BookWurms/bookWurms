@@ -15,23 +15,28 @@
 
 <style>
 .pagination button {
-  color: black;
+  /* color: black; */
+  color: var(--primary-colour);
   float: left;
   padding: 8px 16px;
 	border: none;
 	background: none;
   /* text-decoration: none; */
-  transition: background-color .5s;
-	margin-top: 50px;
+  transition: var(--background-colourbackground-colour) .5s;
+	/* margin-top: 50px;color: white; */
+	margin-top: 50px;color: var(--secondary-colour);
 	margin-bottom: 50px;
 }
 
 .pagination button.active {
-  background-color: sienna;
-  color: white;
+  /* background-color: sienna; */
+  background-color: var(--background-colour);
+  /* color: white; */
+  color: var(--secondary-colour);
 }
 
 .pagination button:hover:not(.active) {
-	background-color: #ddd;
+	/* background-color: #ddd; */
+	background-color:  var(--secondary-colour);
 	}
 </style>
