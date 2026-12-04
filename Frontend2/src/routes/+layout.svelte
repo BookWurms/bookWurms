@@ -1,6 +1,7 @@
 
 <script>
 	import favicon from "#lib/assets/favicon.svg";
+	import Colours from "#lib/components/colours/Colours.svelte"
 	import Menue from "../lib/components/Menue.svelte";
 
 	/** @type {{children: import('svelte').Snippet}} */
