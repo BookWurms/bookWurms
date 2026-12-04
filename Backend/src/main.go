@@ -3,14 +3,15 @@ package main
 import (
 	"log"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
 
 	"src/internal/database"
 	"src/internal/handlers"
-	"src/internal/openlibrary"
 	"src/internal/maintenance"
+	"src/internal/openlibrary"
 )
 
 const miB = 1 << 20
@@ -52,6 +53,10 @@ func main() {
 		log.Fatal(err)
 	}
 
+	if err := database.MigrateFriendships(gormDB); err != nil {
+		log.Fatal(err)
+	}
+
 	/*
 	 initialize gin server context and register handlers
 	*/
@@ -83,7 +88,31 @@ func main() {
 	/* Initialization of periodic cleanup of expired login sessions from the database */
 	go maintenance.RunSessionCleanup(gormDB, 10*time.Minute)
 
+	//friendRoutes := apiRoutes.Group("/friends")
+	//friends := apiRoutes.Group("/friends", AuthMiddleware())
+	friends := apiRoutes.Group("/friends", FakeAuth()) // TODO: replace with real auth middleware
+	{
+		friends.GET("", database.ListFriendsHandler(gormDB))
+		friends.DELETE("/:userId", database.RemoveFriendHandler(gormDB))
+		friends.POST("/requests", database.SendFriendRequestHandler(gormDB))
+		friends.GET("/requests/incoming", database.ListIncomingHandler(gormDB))
+		friends.GET("/requests/outgoing", database.ListOutgoingHandler(gormDB))
+		friends.POST("/requests/:id/accept", database.AcceptFriendRequestHandler(gormDB))
+		friends.POST("/requests/:id/decline", database.DeclineFriendRequestHandler(gormDB))
+		friends.DELETE("/requests/:id", database.CancelFriendRequestHandler(gormDB))
+	}
+
 	if err := runServer(":50000", router); err != nil {
 		log.Fatal(err)
+	}
+}
+
+// DEV ONLY: pretend to be whatever user the X-User-ID header says. Delete once real auth exists.
+func FakeAuth() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if id, err := strconv.ParseUint(c.GetHeader("X-User-ID"), 10, 64); err == nil {
+			c.Set("userID", uint(id))
+		}
+		c.Next()
 	}
 }
