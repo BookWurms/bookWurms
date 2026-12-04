@@ -72,3 +72,39 @@ func (client *Client) Search(ctx context.Context, query string) ([]Book, error) 
 
 	return result.Docs, nil
 }
+
+// // https://openlibrary.org/dev/docs/api/covers
+// func (client *Client) Cover(ctx context.Context, query string) ([]Book, error) {
+// 	searchParams := url.Values{}
+// 	searchParams.Set("q", query)
+// 	searchParams.Set("limit", strconv.Itoa(searchLimit))
+// 	searchParams.Set("fields", "key,title,author_name,first_publish_year,cover_i")
+
+// 	searchURL := "https://openlibrary.org/search.json?" + searchParams.Encode()
+
+// 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, searchURL, nil)
+// 	if err != nil {
+// 		return nil, err
+// 	}
+// 	request.Header.Set("User-Agent", "BookWurms/1.0 (BookWurms@example.org)")
+
+// 	response, err := client.http.Do(request)
+// 	if err != nil {
+// 		return nil, err
+// 	}
+// 	defer response.Body.Close()
+
+// 	if response.StatusCode != http.StatusOK {
+// 		return nil, ErrBadResponse
+// 	}
+
+// 	var result struct {
+// 		Docs []Book `json:"docs"`
+// 	}
+// 	err = json.NewDecoder(response.Body).Decode(&result)
+// 	if err != nil {
+// 		return nil, err
+// 	}
+
+// 	return result.Docs, nil
+// }
