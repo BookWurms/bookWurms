@@ -92,14 +92,14 @@ func main() {
 	//friends := apiRoutes.Group("/friends", AuthMiddleware())
 	friends := apiRoutes.Group("/friends", FakeAuth()) // TODO: replace with real auth middleware
 	{
-		friends.GET("", ListFriendsHandler(GormDB))
-		friends.DELETE("/:userId", RemoveFriendHandler(GormDB))
-		friends.POST("/requests", SendFriendRequestHandler(GormDB))
-		friends.GET("/requests/incoming", ListIncomingHandler(GormDB))
-		friends.GET("/requests/outgoing", ListOutgoingHandler(GormDB))
-		friends.POST("/requests/:id/accept", AcceptFriendRequestHandler(GormDB))
-		friends.POST("/requests/:id/decline", DeclineFriendRequestHandler(GormDB))
-		friends.DELETE("/requests/:id", CancelFriendRequestHandler(GormDB))
+		friends.GET("", database.ListFriendsHandler(gormDB))
+		friends.DELETE("/:userId", database.RemoveFriendHandler(gormDB))
+		friends.POST("/requests", database.SendFriendRequestHandler(gormDB))
+		friends.GET("/requests/incoming", database.ListIncomingHandler(gormDB))
+		friends.GET("/requests/outgoing", database.ListOutgoingHandler(gormDB))
+		friends.POST("/requests/:id/accept", database.AcceptFriendRequestHandler(gormDB))
+		friends.POST("/requests/:id/decline", database.DeclineFriendRequestHandler(gormDB))
+		friends.DELETE("/requests/:id", database.CancelFriendRequestHandler(gormDB))
 	}
 
 	if err := runServer(":50000", router); err != nil {
