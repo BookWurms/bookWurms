@@ -141,6 +141,15 @@ func SearchBooklistInAnyField(datasbase *gorm.DB) gin.HandlerFunc {
 	}
 }
 
+// get all books where any field matches the search text
+func SearchBooklistInAllFields(database *gorm.DB) gin.HandlerFunc {
+	return func(webpage_context *gin.Context) {
+		var booklist []Book
+		database.Where("Author= ?", webpage_context.Query("search_text")).Find(&booklist)
+		webpage_context.JSON(200, booklist)
+	}
+}
+
 // handler for getting the cover by ID. requires zipreader since epubs are compressed.
 func GetCover(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
