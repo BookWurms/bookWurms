@@ -47,14 +47,16 @@
         left:         0;
         width:      260px;
         height:   100%;
-        background-color: rgb(160, 81, 45);
+        background-color: var(--background);
         padding-left: 48px;
         padding-top: 64px;
-        box-shadow: 0 16px 16px 0 black;
-        border-top-right-radius: 10px;
-        border-bottom-right-radius: 10px;
+				margin-top: 64px;
+        /* box-shadow: 0 16px 16px 0 black; */
+        /* border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px; */
         box-sizing: border-box;
         font-size: larger;
+				color: var(--font);
 				z-index: 1;
     }
 
@@ -63,36 +65,35 @@
         display:         flex;
         align-items:     center;
         justify-content: center;
-        position:        absolute;
-        top:             10px;
-        right:           10px;
+        position:        fixed;
+        top:             0px;
+        left:            0px;
         border:          none;
         background:      none;
 				z-index: 1;
     }
     /* Animation to darken the hamburger button. */
     .sideMenueCloseButton:hover {
-        background-color: rgba(255, 255, 255, 0.104);
+        background-color: var(--secondary);
         transition: 0.1s;
     }
 
     /* Style format for button on sidebar */
     .sideMenueOpenButton {
+				background-color: transparent;
         display: flex;
         align-items: center;
         justify-content: center;
         position: fixed;
-        top:      10px;
-        left:    10px;
-        border-color: lightgray;
-        border-width: 1px;
-        background-color: rgba(244, 244, 244, 0.272);
+        top:      0px;
+        left:    0px;
+        border-width: 0;
 				z-index: 1;
 			}
-
-    /* Animation to change color when hovering */
-    .sideMenueOpenButton:hover {
-        background-color: lightgray;
+			
+			/* Animation to change color when hovering */
+			.sideMenueOpenButton:hover {
+				background-color: var(--background);
         transition: 0.1s;
     }
 
@@ -106,16 +107,17 @@
         text-decoration-inset: 50px;
         text-decoration-thickness: 3px;
         text-underline-offset: 2px;
+				color: var(--font)
     }
 
     nav a:hover {
-        text-decoration-color: white;
+        text-decoration-color: var(--font);
         text-decoration-inset: 1px;
         transition: 0.3s;
     }
 
     button {
-        margin: 5px;
+        margin: 16px;
         width: 32px;
         height: 32px;
         border-radius: 5px;

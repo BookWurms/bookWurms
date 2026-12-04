@@ -15,22 +15,26 @@
 
 <style>
 .pagination button {
-  color: var(--primary-colour);
+  color: var(--font);
   float: left;
   padding: 8px 16px;
 	border: none;
 	background: none;
-  transition: var(--background-colour) .5s;
-	margin-top: 50px;color: var(--secondary-colour);
+	margin-top: 50px;
 	margin-bottom: 50px;
 }
 
 .pagination button.active {
-  background-color: var(--background-colour);
-  color: var(--secondary-colour);
+  background-color: var(--secondary);
+	color: var(--font);
+
 }
 
 .pagination button:hover:not(.active) {
-	background-color:  var(--secondary-colour);
+	background-color: var(--background);
+	transition: 0.25s;
 	}
+
+.pagination button:hover {
+}
 </style>
