@@ -54,12 +54,14 @@
 	text-align: center;
 	padding-top: 0px;
 	margin: auto;
+	font-size: small;
 }
 
 .description {
 	text-align: left;
 	padding-left: 16px;
 	margin: auto;
+	font-size: small;
 }
 
 </style>
