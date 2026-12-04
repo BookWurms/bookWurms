@@ -1,7 +1,7 @@
 <script>
-	import AnimatedButton from "./AnimatedButton.svelte";
+	import AnimatedButton from "../buttons/AnimatedButton.svelte";
 
-	let { title, author, description, id } = $props();
+	let { title, author, description, id, buttonOnClicked } = $props();
 
 	function plainText(html) {
 		return new DOMParser().parseFromString(html, "text/html").body.textContent;
@@ -14,13 +14,13 @@
 	<h4 class="title">{title}</h4>
 	<h5 class="author">by {author}</h5>
 	<p class="description">{plainText(description).slice(0, 100)}...</p>  
-	<div class="button-row"><AnimatedButton /></div>
+	<div class="button-row"><AnimatedButton buttonOnClicked={() => buttonOnClicked(id)} /></div>
 	</div>
 </div>
 
 <style>
 .card {
-  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+  box-shadow: 0 4px 8px 0 var(--box-shadow-colour);
   transition: 0.3s;
   width: 340px;
 	display: flex;
@@ -28,7 +28,7 @@
 }
 
 .card:hover {
-  box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+  box-shadow: 0 8px 16px 0 var(--box-shadow-colour);
 }
 
 .container {
@@ -54,12 +54,14 @@
 	text-align: center;
 	padding-top: 0px;
 	margin: auto;
+	font-size: small;
 }
 
 .description {
 	text-align: left;
 	padding-left: 16px;
 	margin: auto;
+	font-size: small;
 }
 
 </style>

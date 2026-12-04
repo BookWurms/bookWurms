@@ -2,6 +2,7 @@ package database
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -228,5 +229,131 @@ func TestDeleteSessionByIDNotFound(t *testing.T) {
 	err = DeleteSessionByID(db, session.ID)
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
 		t.Errorf("expected gorm.ErrRecordNotFound for deleted session, got %v", err)
+	}
+}
+
+func TestDeleteSessionByTokenHash(t *testing.T) {
+	db := openSessionTestDB(t)
+
+	user := User{
+		Email:        fmt.Sprintf("session-test-%d@example.com", time.Now().UnixNano()),
+		PasswordHash: "test-password-hash",
+	}
+
+	if err := db.Create(&user).Error; err != nil {
+		t.Fatalf("failed to create test user: %v", err)
+	}
+
+	tokenHash := fmt.Sprintf("%064x", time.Now().UnixNano())
+
+	session := Session{
+		UserID:    user.ID,
+		TokenHash: tokenHash,
+		ExpiresAt: time.Now().Add(time.Hour),
+	}
+
+	if err := db.Create(&session).Error; err != nil {
+		t.Fatalf("failed to create test session: %v", err)
+	}
+
+	if err := DeleteSessionByTokenHash(db, tokenHash); err != nil {
+		t.Fatalf("failed to delete session: %v", err)
+	}
+
+	var found Session
+	err := db.Where("token_hash = ?", tokenHash).First(&found).Error
+
+	if !errors.Is(err, gorm.ErrRecordNotFound) {
+		t.Fatalf("expected session to be deleted, got error: %v", err)
+	}
+
+	unknownHash := fmt.Sprintf("%064x", time.Now().UnixNano()+1)
+
+	if err := DeleteSessionByTokenHash(db, unknownHash); err != nil {
+		t.Fatalf("expected no error when deleting unknown session: %v", err)
+	}
+}
+
+func TestDeleteExpiredSessions(t *testing.T) {
+	db := openSessionTestDB(t)
+
+	user := User{
+		Email:        fmt.Sprintf("cleanup-test-%d@example.com", time.Now().UnixNano()),
+		PasswordHash: "test-password-hash",
+	}
+
+	if err := db.Create(&user).Error; err != nil {
+		t.Fatalf("failed to create test user: %v", err)
+	}
+
+	var expiredSession Session
+	var boundarySession Session
+	var validSession Session
+
+	var deleted int64
+
+	err := db.Transaction(func(tx *gorm.DB) error {
+		expiredSession = Session{
+			UserID:    user.ID,
+			TokenHash: fmt.Sprintf("%064x", time.Now().UnixNano()),
+			ExpiresAt: time.Now().Add(-time.Hour),
+		}
+
+		if err := tx.Create(&expiredSession).Error; err != nil {
+			return err
+		}
+
+		boundarySession = Session{
+			UserID:    user.ID,
+			TokenHash: fmt.Sprintf("%064x", time.Now().UnixNano()+1),
+			ExpiresAt: time.Now(),
+		}
+
+		if err := tx.Create(&boundarySession).Error; err != nil {
+			return err
+		}
+
+		if err := tx.Model(&Session{}).
+			Where("id = ?", boundarySession.ID).
+			Update("expires_at", gorm.Expr("NOW()")).Error; err != nil {
+			return err
+		}
+
+		validSession = Session{
+			UserID:    user.ID,
+			TokenHash: fmt.Sprintf("%064x", time.Now().UnixNano()+2),
+			ExpiresAt: time.Now().Add(time.Hour),
+		}
+
+		if err := tx.Create(&validSession).Error; err != nil {
+			return err
+		}
+
+		var err error
+		deleted, err = DeleteExpiredSessions(tx)
+		return err
+	})
+
+	if err != nil {
+		t.Fatalf("failed to delete expired sessions: %v", err)
+	}
+	if deleted != 2 {
+		t.Fatalf("expected 2 deleted sessions, got %d", deleted)
+	}
+
+	var found Session
+	err = db.First(&found, expiredSession.ID).Error
+	if !errors.Is(err, gorm.ErrRecordNotFound) {
+		t.Fatalf("expected expired session to be deleted, got error: %v", err)
+	}
+
+	err = db.First(&found, boundarySession.ID).Error
+	if !errors.Is(err, gorm.ErrRecordNotFound) {
+		t.Fatalf("expected boundary session to be deleted, got error: %v", err)
+	}
+
+	err = db.First(&found, validSession.ID).Error
+	if err != nil {
+		t.Fatalf("expected valid session to remain, got error: %v", err)
 	}
 }
