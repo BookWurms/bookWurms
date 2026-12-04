@@ -55,6 +55,7 @@
         border-bottom-right-radius: 10px;
         box-sizing: border-box;
         font-size: larger;
+				z-index: 1;
     }
 
     /* closing X button moves to the top rightof the menue */
@@ -67,6 +68,7 @@
         right:           10px;
         border:          none;
         background:      none;
+				z-index: 1;
     }
     /* Animation to darken the hamburger button. */
     .sideMenueCloseButton:hover {
@@ -85,7 +87,8 @@
         border-color: lightgray;
         border-width: 1px;
         background-color: rgba(244, 244, 244, 0.272);
-    }
+				z-index: 1;
+			}
 
     /* Animation to change color when hovering */
     .sideMenueOpenButton:hover {
