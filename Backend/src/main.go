@@ -9,8 +9,8 @@ import (
 
 	"src/internal/database"
 	"src/internal/handlers"
-	"src/internal/openlibrary"
 	"src/internal/maintenance"
+	"src/internal/openlibrary"
 )
 
 const miB = 1 << 20
@@ -36,15 +36,7 @@ func main() {
 	}
 	defer sqlDB.Close()
 
-	if err := database.MigrateUsers(gormDB); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := database.MigrateSessions(gormDB); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := database.CreateSeededBookTable(gormDB); err != nil {
+	if err := database.AutoMigrateAll(gormDB); err != nil {
 		log.Fatal(err)
 	}
 
