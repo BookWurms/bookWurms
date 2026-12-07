@@ -1,9 +1,23 @@
-<h1> landing Page </h1>
+<script>
+	import Loginhandler from "#lib/components/user-interface/loginhandler.svelte";
+</script>
 
-<a href="/login">login</a><br>
+<div class="page" >
 
-<a href="/privacy">Privacy Policy</a><br>
+	<h1> landing Page </h1>
+	
+	<Loginhandler /> <br>
 
-<a href="/signup">signup</a><br>
+	<a href="/privacy">Privacy Policy</a><br>
+	
+	<a href="/terms">terms</a><br>
+	
+</div>
 
-<a href="/terms">terms</a><br>
+<style>
+
+	.page {
+		margin-inline: auto;
+		max-width: fit-content;
+}
+</style>
