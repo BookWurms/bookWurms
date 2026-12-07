@@ -9,8 +9,8 @@ import (
 
 	"src/internal/database"
 	"src/internal/handlers"
-	"src/internal/openlibrary"
 	"src/internal/maintenance"
+	"src/internal/openlibrary"
 )
 
 const miB = 1 << 20
@@ -36,15 +36,7 @@ func main() {
 	}
 	defer sqlDB.Close()
 
-	if err := database.MigrateUsers(gormDB); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := database.MigrateSessions(gormDB); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := database.CreateSeededBookTable(gormDB); err != nil {
+	if err := database.MigrateAllTables(gormDB); err != nil {
 		log.Fatal(err)
 	}
 
@@ -60,10 +52,11 @@ func main() {
 
 	authHandler := handlers.NewAuthHandler(gormDB)
 	externalHandler := handlers.NewExternalBookHandler(openlibrary.NewClient())
+	bookHandler := handlers.NewBookHandler(gormDB)
 
 	/* API routes */
 	apiRoutes := router.Group("/api")
-	apiRoutes.GET("/health", database.GetOk) // docker health check
+	apiRoutes.GET("/health", handlers.GetOk) // docker health check
 
 	/* Authentication routes */
 	authRoutes := apiRoutes.Group("/auth")
@@ -79,6 +72,8 @@ func main() {
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                  //get the cover corresponding to the ID.
 	bookRoutes.GET("/external", externalHandler.SearchBooks)                 // Open Library, not saved
+
+	bookRoutes.GET("/combined-search", bookHandler.SearchBooksTitleAuthorIsbn)
 
 	/* Initialization of periodic cleanup of expired login sessions from the database */
 	go maintenance.RunSessionCleanup(gormDB, 10*time.Minute)
