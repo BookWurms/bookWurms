@@ -1,13 +1,13 @@
 <script>
-	let { buttonOnClicked } = $props();
+	let { buttonOnClicked, text } = $props();
 </script>
 
 <style>
 .button {
-  border-radius: 10px;
-  background-color: var(--background-colour);
+  border-radius: 20px;
+  background-color: var(--contrast-light);
   border: none;
-  color: var(--secondary-colour);
+  color: var(--font);
   text-align: center;
   font-size: 20px;
   padding: 10px;
@@ -40,7 +40,12 @@
   opacity: 1;
   right: 0;
 }
+
+.button:hover {
+	background-color: var(--contrast);
+	transition: 0.5s;
+}
 </style>
 
-<button class="button" onclick={buttonOnClicked}><span>Read </span></button>
+<button class="button" onclick={buttonOnClicked}><span>{text} </span></button>
 

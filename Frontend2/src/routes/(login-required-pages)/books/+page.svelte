@@ -6,6 +6,10 @@
 
 	function openBookPage(id) {
 		goto(`/books/${id}`);
+
+	function addBookToLibrary(id) {
+		print("added to library")
+	}
 	}
 
 	let books = $state([]);

@@ -5,7 +5,7 @@
 
 	const booksPerPage = 6;
 	let 	numberOfColumns = 2;
-	let { buttonOnClicked } = $props();
+	let { buttonOnClicked, addToLibrary } = $props();
 
 	let books = $state([]);
 	let page = $state(1);
@@ -25,6 +25,7 @@
 		author={book.Author}
 		description={book.DescriptionHTML}
 		{buttonOnClicked}
+		{addToLibrary}
 		/>
 	{/each}
 </div>
@@ -38,8 +39,9 @@
 <style>
 		.grid {
 		display: grid;
-		grid-template-columns: repeat(var(--columns), 340px);
+		grid-template-columns: repeat(var(--columns), 500px);
 		gap: 20px;
+		justify-content: center;
 		max-width: fit-content;
 		margin-inline: auto;
 	}
