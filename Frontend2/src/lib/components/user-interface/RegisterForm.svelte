@@ -1,11 +1,41 @@
 <script>
 	import { goto } from "$app/navigation";
 	import Colours from "../colours/Colours.svelte";
+
+	let message = $state("");
+
+	async function register(event) {
+		event.preventDefault();
+		const form = new FormData(event.target);
+		
+		if (form.get("psw") !== form.get("psw-repeat")) {
+			message = "Passwords do not match";
+			return;
+		}
+
+		const response = await fetch("/api/auth/register", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				email: form.get("email"),
+				password: form.get("psw"),
+			}),
+		});
+
+		if (response.ok) {
+			goto("/login");
+		} else {
+			const data = await response.json();
+			message = data.error;
+		}
+	}
+
+
 </script>
 
 
 <div class="overlay">
-<form>
+<form onsubmit={register}>
 	
 	<div class="container">
 		<center>
@@ -16,9 +46,10 @@
 		
 		<label for="email"><b>Email</b></label>
 		<input type="text" placeholder="Enter Email" name="email" id="email" required>
-		
-		<label for="username"><b>Username</b></label>
-		<input type="text" placeholder="Enter Username" name="username" id="username" required>
+
+		<!-- Username not yet implimented -->
+		<!-- <label for="username"><b>Username</b></label>
+		<input type="text" placeholder="Enter Username" name="username" id="username" required> -->
 
 
 		<label for="psw"><b>Password</b></label>
@@ -29,6 +60,7 @@
 		<hr>
 		<p>By creating an account you agree to our <a href="#">Terms & Privacy</a>.</p>
 		
+		<p class="error">{message}</p>
 		<button type="submit" class="registerbtn">Register</button>
 	</div>
 	
@@ -41,6 +73,10 @@
 
 <style>
 
+.error {
+	text-align: center;
+	color: var(--primary)
+}
 
 form {
 
@@ -62,11 +98,6 @@ input[type=text], input[type=password] {
   border: 1px solid #ccc;
   box-sizing: border-box;
 }
-
-/* input[type=text]:focus, input[type=password]:focus {
-  background-color: #ddd;
-  outline: none;
-} */
 
 hr {
   border: 1px solid #f1f1f1;

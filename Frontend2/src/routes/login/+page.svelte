@@ -4,7 +4,7 @@
 	import LoginForm from "#lib/components/user-interface/LoginForm.svelte";
 
 	function login() {
-		goto("/books")
+		goto("/feed")
 	}
 
 	function cancel() {

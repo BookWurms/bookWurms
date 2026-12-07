@@ -5,30 +5,53 @@
 
 	let pfp = {Icon}
 	let { onclose, submit } = $props();
+	let message = $state("");
+
+	async function handleLogin(event) {
+		event.preventDefault();
+		const form = new FormData(event.target);
+
+		const response = await fetch("/api/auth/login", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				identifier: form.get("email"),
+				password:form.get("passwordField"),
+			}),
+		});
+
+		if (response.ok) {
+			submit();
+		} else {
+			const data = await response.json();
+			message = data.error;
+		}
+		
+	}
 
 </script>
 
 <div class="overlay">
-	<form method="post">
+	<form onsubmit={handleLogin}>
 			<div class="container">
 				<div class="imgcontainer">
 					<Icon size={200}/>
-					<!-- <img src={Icon} alt="Avatar" class="avatar"> -->
 				</div>
 		
-				<label for="uname"><b>Email/Username</b></label>
-				<input type="text" placeholder="Enter Email or Username" name="uname" required>
+				<label for="uname"><b>Email</b></label>
+				<input type="text" placeholder="Enter Email" name="email" required>
 		
 				<label for="passwordField"><b>Password</b></label>
 				<input type="password" placeholder="Enter Password" name="passwordField" required>
-						
-				<button type="submit" class="submitButton" onclick={submit}>Login</button>
+				<p class="error">{message}</p>
+				<button type="submit" class="submitButton" >Login</button>
 				<label>
 					<input type="checkbox" checked="checked" name="remember"> Remember me
 				</label>
 			</div>
+
 			<div class="container" style="background-color:#f1f1f1">
-				<center><div><p>Not a BookWurm yet? <a href="/register"> Sign Up Now</a>.</p></div></center>
+				<p>Not a BookWurm yet? <a href="/register"> Sign Up Now</a>.</p>
 			</div>
 		</form>
 	</div>
@@ -38,6 +61,11 @@
 
 form {
 	border: 3px solid #f1f1f1;
+}
+
+.error {
+	text-align: center;
+	color: var(--primary)
 }
 
 .overlay {
@@ -78,17 +106,6 @@ button:hover {
 	transition: 0.25s;
 }
 
-.cancelButton {
-	background-color: var(--secondary);
-  width: auto;
-  padding: 10px 18px;
-}
-
-.cancelButton:hover {
-	background-color: var(--primary);
-	transition: 0.25s;
-}
-
 .imgcontainer {
   text-align: center;
 }
@@ -105,13 +122,8 @@ button:hover {
 
 .container {
   padding: 16px;
-	width: 350px;
 	background-color: white;
-}
-
-span.passwordField {
-  float: right;
-  padding-top: 16px;
+	width: 350px;
 }
 
 a {
