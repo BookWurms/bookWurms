@@ -38,3 +38,9 @@
 		</g>
 	</g>
 </svg>
+
+<style>
+	svg {
+		clip-path: circle(50%);
+	}
+</style>

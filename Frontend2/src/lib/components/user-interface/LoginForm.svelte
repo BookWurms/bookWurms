@@ -1,9 +1,10 @@
 <script>
 	import { onMount } from "svelte";
 	import Icon from "../misc/icon.svelte";
+	import Colours from "../colours/Colours.svelte";
 
 	let pfp = {Icon}
-	let { onclose } = $props();
+	let { onclose, submit } = $props();
 
 </script>
 
@@ -15,38 +16,37 @@
 					<!-- <img src={Icon} alt="Avatar" class="avatar"> -->
 				</div>
 		
-				<label for="uname"><b>Username</b></label>
-				<input type="text" placeholder="Enter Username" name="uname" required>
+				<label for="uname"><b>Email/Username</b></label>
+				<input type="text" placeholder="Enter Email or Username" name="uname" required>
 		
-				<label for="psw"><b>Password</b></label>
-				<input type="password" placeholder="Enter Password" name="psw" required>
+				<label for="passwordField"><b>Password</b></label>
+				<input type="password" placeholder="Enter Password" name="passwordField" required>
 						
-				<button type="submit">Login</button>
+				<button type="submit" class="submitButton" onclick={submit}>Login</button>
 				<label>
 					<input type="checkbox" checked="checked" name="remember"> Remember me
 				</label>
 			</div>
-		
 			<div class="container" style="background-color:#f1f1f1">
-				<button type="button" class="cancelButton" onclick={onclose}>Cancel</button>
-				<span class="psw">Forgot <a href="#">password?</a></span>
+				<center><div><p>Not a BookWurm yet? <a href="/register"> Sign Up Now</a>.</p></div></center>
 			</div>
-	</form>
-</div>
+		</form>
+	</div>
 
 
 <style>
 
-form {border: 3px solid #f1f1f1;}
+form {
+	border: 3px solid #f1f1f1;
+}
 
 .overlay {
 	display: flex;
-	position: fixed;
-	margin-top: 200px;
 	margin-left: auto;
 	margin-right: auto;
 	place-items: center;
 	justify-content: center;
+	inset: 0;
 	z-index: 10;
 }
 
@@ -59,9 +59,13 @@ input[type=text], input[type=password] {
   box-sizing: border-box;
 }
 
+input[type=checkbox] {
+		accent-color: var(--contrast);
+}
+
 button {
-  background-color: #04AA6D;
-  color: white;
+  background-color: var(--contrast-light);
+  color: var(--font-inverted);
   padding: 14px 20px;
   margin: 8px 0;
   border: none;
@@ -69,14 +73,34 @@ button {
   width: 100%;
 }
 
+button:hover {
+	background-color: var(--contrast);
+	transition: 0.25s;
+}
+
 .cancelButton {
+	background-color: var(--secondary);
   width: auto;
   padding: 10px 18px;
-  background-color: #f44336;
+}
+
+.cancelButton:hover {
+	background-color: var(--primary);
+	transition: 0.25s;
 }
 
 .imgcontainer {
   text-align: center;
+}
+
+.imgcontainer:hover {
+	scale: 1.1;
+	transition: 1s;
+}
+
+.imgcontainer:not(:hover) {
+	scale: 1;
+	transition: 1s;
 }
 
 .container {
@@ -85,9 +109,17 @@ button {
 	background-color: white;
 }
 
-span.psw {
+span.passwordField {
   float: right;
   padding-top: 16px;
+}
+
+a {
+	color: var(--secondary);
+}
+
+a:hover {
+	color: var(--primary);
 }
 
 </style>
