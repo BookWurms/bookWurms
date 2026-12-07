@@ -36,7 +36,7 @@ func main() {
 	}
 	defer sqlDB.Close()
 
-	if err := database.AutoMigrateAll(gormDB); err != nil {
+	if err := database.MigrateAllTables(gormDB); err != nil {
 		log.Fatal(err)
 	}
 

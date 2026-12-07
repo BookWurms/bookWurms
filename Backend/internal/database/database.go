@@ -43,7 +43,7 @@ func Connect() (*gorm.DB, error) {
 	return gormDB, nil
 }
 
-func AutoMigrateAll(db *gorm.DB) error {
+func MigrateAllTables(db *gorm.DB) error {
 	if err := MigrateUsers(db); err != nil {
 		return err
 	}
