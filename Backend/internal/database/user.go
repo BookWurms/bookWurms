@@ -15,6 +15,8 @@ type UserRole string
 const (
 	RoleUser  UserRole = "user"
 	RoleAdmin UserRole = "admin"
+
+	systemUsername string = "BOOKWURM"
 )
 
 var (
@@ -46,12 +48,12 @@ func CreateSystemUser(db *gorm.DB) error {
 
 	user := User{
 		Email:        "system@localhost",
-		Username:     "BOOKWURM",
+		Username:     systemUsername,
 		PasswordHash: fakeHash,
 		Role:         "system",
 	}
 
-	result := db.Where("username = ?", user.Username).FirstOrCreate(&user, user)
+	result := db.Where("username = ?", user.Username).FirstOrCreate(&user)
 
 	return result.Error
 }
