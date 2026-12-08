@@ -1,9 +1,26 @@
-<h1> landing Page </h1>
+<script>
+	import favicon from "#lib/assets/favicon.svg";
+	import Colours from "#lib/components/colours/Colours.svelte"
+	import Header from "#lib/components/header/Header.svelte";
+	import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
+	import LoginHandler from "#lib/components/user-interface/LoginHandler.svelte";
 
-<a href="/login">login</a><br>
+	function login() {
+		goto("/login")
+	}
+	
+</script>
 
-<a href="/privacy">Privacy Policy</a><br>
+<div class="page" >
+	<h1> landing Page </h1>	
+</div>
+<LoginHandler/> <br>
 
-<a href="/signup">signup</a><br>
+<style>
+	.page {
+		margin-inline: auto;
+		max-width: fit-content;
+}
+</style>
 
-<a href="/terms">terms</a><br>

@@ -1,3 +1,33 @@
-<a href="/">homepage</a><br>
+<script>
+	import { onMount } from "svelte";
+	import { goto } from "$app/navigation";
+	import LoginForm from "#lib/components/user-interface/LoginForm.svelte";
 
-<a href="/books">Open App</a><br>
+	function login() {
+		goto("/feed")
+	}
+
+	function cancel() {
+		goto("/")
+	}
+</script>
+
+<LoginForm 
+	onclose={cancel}
+	submit={login}
+/>
+
+<center>
+	<a href="/">homepage</a><br>
+</center>
+
+<style>
+
+a {
+	color: var(--secondary);
+}
+
+a:hover {
+	color: var(--primary);
+}
+</style>
