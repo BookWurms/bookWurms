@@ -4,6 +4,8 @@
 	import Colours from "#lib/components/colours/Colours.svelte"
 	import Menue from "../lib/components/Menue.svelte";
 	import Header from "#lib/components/header/Header.svelte";
+	import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
 
 	/** @type {{children: import('svelte').Snippet}} */
 	let { children } = $props();
@@ -34,6 +36,7 @@
 	}
 
 	main.menueOpen {
-		margin-left: 300px;
+		margin-left: 250px;
 	}
+
 </style>
