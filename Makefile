@@ -23,7 +23,7 @@ NODE_BIN :=			$(CURDIR)/$(NODE_DIR)/bin
 # ---------------------------------------------------------------------------
 
 # TODO: change to docker-up-prod at the end
-all: go-tidy docker-up-dev
+all: go-tidy docker-up-dev docker-prune-images
 
 re: docker-down all
 
@@ -45,11 +45,15 @@ docker-build-dev-no-cache:
 	$(DOCKER_DEV) build --no-cache 
 
 docker-down:
-	$(DOCKER_ALL) down
+	$(DOCKER_ALL) down --remove-orphans
 
 docker-nuke-volumes:
 	@echo "Delete all volumes(postgres-db, caddy)? [y/N] " && read ans && [ "$$ans" = y ]
 	$(DOCKER_ALL) down -v --remove-orphans
+
+# -f means no confirmation prompt, should only remove none:none
+docker-prune-images:
+	docker image prune -f
 
 docker-logs:
 	$(DOCKER_ALL) logs
@@ -104,13 +108,14 @@ pre-push-checks: all go-test
 
 help:
 	@echo "Options:"
-	@echo "  all (default)              - alias:   go-tidy + docker-up-dev"
+	@echo "  all (default)              - alias:   go-tidy + docker-up-dev + docker-prune-images"
 	@echo "  re                         - alias:   docker-down + all"
 	@echo "  docker-up-prod             - run:     in production mode"
 	@echo "  docker-up-dev              - run:     prod + dev"
 	@echo "  docker-build-dev-no-cache  - run:     build dev image without cache"
 	@echo "  docker-down                - stop:    prod + dev + test"
 	@echo "  docker-nuke-volumes        - remove:  ALL volumes"
+	@echo "  docker-prune-images        - remove:  dangling images"
 	@echo "  docker-logs                - logs:    prod + dev + test"
 	@echo "  docker-ps                  - list:    prod + dev + test"
 	@echo "  go-tidy                    - run:     go mod tidy"

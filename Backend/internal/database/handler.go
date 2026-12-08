@@ -25,11 +25,6 @@ func GetBooks(db *gorm.DB) gin.HandlerFunc {
 	return x
 }
 
-// used by docker health check, returns a simple 200 status ok response
-func GetOk(context *gin.Context) {
-	context.JSON(200, gin.H{"status": "ok"})
-}
-
 // return all books into JSON from table books for one particulare author
 func GetBooksByAuthor(myDatabase *gorm.DB) gin.HandlerFunc {
 
@@ -135,7 +130,7 @@ func SearchBooklistInAnyField(datasbase *gorm.DB) gin.HandlerFunc {
 		field := webpage_context.Query("field")
 		search_text := webpage_context.Query(("search_text"))
 		log.Println("handler.go:SearchBookListInAnyField()", field, search_text)
-		datasbase.Where(field+"= ?", search_text).Find(&booklist)
+		datasbase.Where(field+"= ?", search_text).Find(&booklist) //FIXME: field+"= ?" is a potential SQL injection
 		//format result to JSON)
 		webpage_context.JSON(200, booklist)
 	}

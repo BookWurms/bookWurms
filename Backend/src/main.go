@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -10,6 +11,7 @@ import (
 	"src/internal/database"
 	"src/internal/handlers"
 	"src/internal/maintenance"
+	"src/internal/openlibrary"
 )
 
 const miB = 1 << 20
@@ -35,19 +37,15 @@ func main() {
 	}
 	defer sqlDB.Close()
 
-	if err := database.MigrateUsers(gormDB); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := database.MigrateSessions(gormDB); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := database.CreateSeededBookTable(gormDB); err != nil {
+	if err := database.MigrateAllTables(gormDB); err != nil {
 		log.Fatal(err)
 	}
 
 	if err := database.SeedAllBooks(gormDB, "/books"); err != nil {
+		log.Fatal(err)
+	}
+
+	if err := database.MigrateFriendships(gormDB); err != nil {
 		log.Fatal(err)
 	}
 
@@ -58,10 +56,12 @@ func main() {
 	router.MaxMultipartMemory = maxMemory
 
 	authHandler := handlers.NewAuthHandler(gormDB)
+	externalHandler := handlers.NewExternalBookHandler(openlibrary.NewClient())
+	bookHandler := handlers.NewBookHandler(gormDB)
 
 	/* API routes */
 	apiRoutes := router.Group("/api")
-	apiRoutes.GET("/health", database.GetOk) // docker health check
+	apiRoutes.GET("/health", handlers.GetOk) // docker health check
 
 	/* Authentication routes */
 	authRoutes := apiRoutes.Group("/auth")
@@ -73,15 +73,43 @@ func main() {
 	bookRoutes := apiRoutes.Group("/books")
 	bookRoutes.GET("", database.GetBooks(gormDB))
 	bookRoutes.POST("", database.UploadBook(gormDB))
+
 	bookRoutes.GET("/searchableFields", database.GetFieldsTagedSearchable())         //dropdown list, searchable books
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))             //match chosen text field
 	bookRoutes.GET("/searchInAllFields", database.SearchBooklistInAllFields(gormDB)) //Serch in ALL fields for the text
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                          //get the cover corresponding to the ID.
+	bookRoutes.GET("/external", externalHandler.SearchBooks)                         // Open Library, not saved
+
+	bookRoutes.GET("/combined-search", bookHandler.SearchBooksTitleAuthorIsbn)
 
 	/* Initialization of periodic cleanup of expired login sessions from the database */
 	go maintenance.RunSessionCleanup(gormDB, 10*time.Minute)
 
+	//friendRoutes := apiRoutes.Group("/friends")
+	//friends := apiRoutes.Group("/friends", AuthMiddleware())
+	friends := apiRoutes.Group("/friends", FakeAuth()) // TODO: replace with real auth middleware
+	{
+		friends.GET("", database.ListFriendsHandler(gormDB))
+		friends.DELETE("/:userId", database.RemoveFriendHandler(gormDB))
+		friends.POST("/requests", database.SendFriendRequestHandler(gormDB))
+		friends.GET("/requests/incoming", database.ListIncomingHandler(gormDB))
+		friends.GET("/requests/outgoing", database.ListOutgoingHandler(gormDB))
+		friends.POST("/requests/:id/accept", database.AcceptFriendRequestHandler(gormDB))
+		friends.POST("/requests/:id/decline", database.DeclineFriendRequestHandler(gormDB))
+		friends.DELETE("/requests/:id", database.CancelFriendRequestHandler(gormDB))
+	}
+
 	if err := runServer(":50000", router); err != nil {
 		log.Fatal(err)
+	}
+}
+
+// DEV ONLY: pretend to be whatever user the X-User-ID header says. Delete once real auth exists.
+func FakeAuth() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if id, err := strconv.ParseUint(c.GetHeader("X-User-ID"), 10, 64); err == nil {
+			c.Set("userID", uint(id))
+		}
+		c.Next()
 	}
 }
