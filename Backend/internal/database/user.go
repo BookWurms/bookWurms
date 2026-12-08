@@ -30,7 +30,7 @@ var (
 type User struct {
 	ID           uint      `gorm:"primaryKey"`
 	Email        string    `gorm:"not null;uniqueIndex;size:255"`
-	Username     string    `gorm:"uniqueIndex;size:30"`
+	Username     string    `gorm:"size:30"` // FIXME: add "not null;uniqueIndex" when implementing username handling
 	PasswordHash string    `gorm:"not null" json:"-"`
 	Role         UserRole  `gorm:"type:varchar(10);not null;default:user"`
 	CreatedAt    time.Time `gorm:"not null"`
