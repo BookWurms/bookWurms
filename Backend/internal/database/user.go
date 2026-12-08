@@ -1,6 +1,8 @@
 package database
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"errors"
 	"strings"
 	"time"
@@ -26,6 +28,7 @@ var (
 type User struct {
 	ID           uint      `gorm:"primaryKey"`
 	Email        string    `gorm:"not null;uniqueIndex;size:255"`
+	Username     string    `gorm:"uniqueIndex;size:30"`
 	PasswordHash string    `gorm:"not null" json:"-"`
 	Role         UserRole  `gorm:"type:varchar(10);not null;default:user"`
 	CreatedAt    time.Time `gorm:"not null"`
@@ -34,6 +37,23 @@ type User struct {
 
 func MigrateUsers(db *gorm.DB) error {
 	return db.AutoMigrate(&User{})
+}
+
+func CreateSystemUser(db *gorm.DB) error {
+	var randBytes [20]byte
+	rand.Read(randBytes[:])
+	fakeHash := base64.RawStdEncoding.EncodeToString(randBytes[:])
+
+	user := User{
+		Email:        "system@localhost",
+		Username:     "BOOKWURM",
+		PasswordHash: fakeHash,
+		Role:         "system",
+	}
+
+	result := db.Where("username = ?", user.Username).FirstOrCreate(&user, user)
+
+	return result.Error
 }
 
 func CreateUser(db *gorm.DB, user *User) error {
