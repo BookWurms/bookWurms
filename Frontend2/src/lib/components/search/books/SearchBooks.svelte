@@ -1,7 +1,7 @@
 <!-- call async function to get database results via /api/books/search -->
 <script>
     // let { optionField, search_text, booksFound = $bindable([]) } = $props();
-    let { search_text, booksFound = $bindable([]) } = $props();
+    let { searchText, booksFound = $bindable([]) } = $props();
     //change to expose to other components 
     // export {searchForBooks};
 
@@ -9,7 +9,7 @@
     //change for reusable component
     // async function searchForBooks() {
     export async function searchForBooks() {
-        console.log(search_text);
+        console.log(searchText);
         //search in ALL fields
         // const response = await fetch(
         //     "/api/books/search?field=" +
@@ -20,7 +20,7 @@
         const response = await fetch(
             "/api/books/search?field=Author" +
                 "&search_text=" +
-                encodeURIComponent(search_text),
+                encodeURIComponent(searchText),
         );
 
         console.log(response.status);

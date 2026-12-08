@@ -7,9 +7,9 @@
 
 	//declaring props
 	//props are a way for parent components to pass information to a child
-	import DropdownSearchableFields from "#lib/components/search-bars/DropdownSearchableFields.svelte";
+	import DropdownSearchableFields from "#lib/components/search/books/DropdownSearchableFields.svelte";
 	import InputField from "#lib/components/input/InputField.svelte";
-	import SearchBooks from "#lib/components/search-bars/SearchBooks.svelte";
+	import SearchBooks from "#lib/components/search/books/SearchBooks.svelte";
 
 	let books = $state([]);
 	// we can create variables like this, in our case its a book array
