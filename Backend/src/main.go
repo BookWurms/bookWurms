@@ -77,7 +77,7 @@ func main() {
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                  //get the cover corresponding to the ID.
 	bookRoutes.GET("/external", externalHandler.SearchBooks)                 // Open Library, not saved
-
+	bookRoutes.GET("/:id/file", database.GetEpubFile(gormDB))
 	bookRoutes.GET("/combined-search", bookHandler.SearchBooksTitleAuthorIsbn)
 
 	/* Initialization of periodic cleanup of expired login sessions from the database */
