@@ -8,7 +8,7 @@
 	//declaring props
 	//props are a way for parent components to pass information to a child
 	import DropdownSearchableFields from "#lib/components/search-bars/DropdownSearchableFields.svelte";
-	import InputFieldSearchText from "#lib/components/search-bars/InputFieldSearchText.svelte";
+	import InputField from "#lib/components/input/InputField.svelte";
 	import SearchBooks from "#lib/components/search-bars/SearchBooks.svelte";
 
 	let books = $state([]);
@@ -99,7 +99,7 @@
 <!-- GORM field tag 'searchable' -->
 <DropdownSearchableFields bind:optionField />
 <!-- text input field for search text-->
-<InputFieldSearchText bind:search_text onSearch={() => searchBooksComponent.searchForBooks()} />
+<InputField bind:search_text onSearch={() => searchBooksComponent.searchForBooks()} />
 <!-- call async function to get database results via /api/books/search -->
 <SearchBooks 
 	bind:this={searchBooksComponent}
