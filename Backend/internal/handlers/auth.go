@@ -163,7 +163,19 @@ func (handler *AuthHandler) Register(ctx *gin.Context) {
 		PasswordHash: passwordHash,
 	}
 
-	if err := database.CreateUser(handler.db, user); err != nil {
+	err = handler.db.Transaction(func(tx *gorm.DB) error {
+		if err := database.CreateUser(tx, user); err != nil {
+			return err
+		}
+
+		if err := database.CreateSystemFriendship(tx, user); err != nil {
+			return err
+		}
+
+		return nil
+	})
+
+	if err != nil {
 		if errors.Is(err, database.ErrDuplicateEmail) {
 			ctx.JSON(http.StatusConflict, gin.H{
 				"error": "email address already registered",
@@ -172,7 +184,7 @@ func (handler *AuthHandler) Register(ctx *gin.Context) {
 		}
 
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"error": "failed to create user",
+			"error": "failed to create account",
 		})
 		return
 	}
