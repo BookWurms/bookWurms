@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+	"log"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -213,6 +214,7 @@ func writePostError(c *gin.Context, err error) {
 	case errors.Is(err, ErrNotPostAuthor):
 		c.JSON(http.StatusForbidden, gin.H{"error": ErrNotPostAuthor.Error()})
 	default:
+		log.Printf("%s %s: %v", c.Request.Method, c.Request.URL.Path, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
 	}
 }

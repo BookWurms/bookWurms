@@ -92,13 +92,14 @@ func main() {
 	/* Initialization of periodic cleanup of expired login sessions from the database */
 	go maintenance.RunSessionCleanup(gormDB, 10*time.Minute)
 
-	posts := apiRoutes.Group("/posts")
-	posts.POST("/posts", database.CreatePostHandler(db))
-	posts.GET("/posts/:id", database.GetPostHandler(db))
-	posts.PATCH("/posts/:id", database.UpdatePostHandler(db))
-	posts.DELETE("/posts/:id", database.DeletePostHandler(db))
-	posts.GET("/users/:id/posts", database.ListUserPostsHandler(db))
-
+	posts := apiRoutes.Group("/posts", FakeAuth())
+	{
+		posts.POST("", database.CreatePostHandler(gormDB))
+		posts.GET("/:id", database.GetPostHandler(gormDB))
+		posts.PATCH("/:id", database.UpdatePostHandler(gormDB))
+		posts.DELETE("/:id", database.DeletePostHandler(gormDB))
+		posts.GET("/users/:id/posts", database.ListUserPostsHandler(gormDB))
+	}
 	//friendRoutes := apiRoutes.Group("/friends")
 	//friends := apiRoutes.Group("/friends", AuthMiddleware())
 	friends := apiRoutes.Group("/friends", FakeAuth()) // TODO: replace with real auth middleware
