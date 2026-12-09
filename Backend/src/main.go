@@ -47,7 +47,11 @@ func main() {
 
 	if err := database.MigrateFriendships(gormDB); err != nil {
 		log.Fatal(err)
-	}
+	} // FIXME: maybe move into MigrateAllTables() ?
+
+	if err := database.CreateSystemUser(gormDB); err != nil {
+		log.Fatal(err)
+	} // FIXME: maybe move into MigrateAllTables() ?
 
 	/*
 	 initialize gin server context and register handlers
