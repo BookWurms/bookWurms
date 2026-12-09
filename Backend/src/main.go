@@ -49,6 +49,11 @@ func main() {
 		log.Fatal(err)
 	}
 
+	if err := database.MigratePosts(gormDB); err != nil {
+		log.Fatal(err)
+	}
+
+
 	/*
 	 initialize gin server context and register handlers
 	*/
@@ -82,6 +87,13 @@ func main() {
 
 	/* Initialization of periodic cleanup of expired login sessions from the database */
 	go maintenance.RunSessionCleanup(gormDB, 10*time.Minute)
+
+	posts := apiRoutes.Group("/posts")
+	posts.POST("/posts", database.CreatePostHandler(db))
+	posts.GET("/posts/:id", database.GetPostHandler(db))
+	posts.PATCH("/posts/:id", database.UpdatePostHandler(db))
+	posts.DELETE("/posts/:id", database.DeletePostHandler(db))
+	posts.GET("/users/:id/posts", database.ListUserPostsHandler(db))
 
 	//friendRoutes := apiRoutes.Group("/friends")
 	//friends := apiRoutes.Group("/friends", AuthMiddleware())

@@ -14,6 +14,14 @@ import (
 	"gorm.io/gorm"
 )
 
+type PostBook struct {
+	Key              string   `json:"key" gorm:"not null;index"`
+	Title            string   `json:"title" gorm:"not null"`
+	Authors          []string `json:"author_name,omitempty" gorm:"serializer:json;type:jsonb"`
+	FirstPublishYear int      `json:"first_publish_year,omitempty"`
+	CoverID          int      `json:"cover_i,omitempty"`
+}
+
 // Post is a user's post about one book. The book is not stored in a table of
 // our own: we keep the Open Library work key plus a snapshot of the details
 // we display (title, authors, year, cover), so feeds render without calling
@@ -25,10 +33,14 @@ type Post struct {
 	// Author exists only so AutoMigrate creates the foreign key. It is never
 	// sent to clients, because User has no public name yet, only an email.
 	Author    User      `gorm:"foreignKey:AuthorID;constraint:OnDelete:CASCADE" json:"-"`
-	Book      Book      `gorm:"embedded;embeddedPrefix:book_" json:"book"`
+	Book      PostBook  `gorm:"embedded;embeddedPrefix:book_" json:"book"`
 	Body      string    `gorm:"type:text;not null" json:"body"`
 	CreatedAt time.Time `gorm:"index:idx_posts_author_created,priority:2,sort:desc" json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
+}
+
+func MigratePosts(db *gorm.DB) error {
+	return db.AutoMigrate(&Post{})
 }
 
 const maxPostBodyLen = 5000 // characters, not bytes
@@ -42,7 +54,7 @@ var (
 // Open Library work keys look like "/works/OL45804W".
 var workKeyRe = regexp.MustCompile(`^/works/OL[0-9]+W$`)
 
-func validatePostInput(book Book, body string) (Book, string, error) {
+func validatePostInput(book PostBook, body string) (PostBook, string, error) {
 	body = strings.TrimSpace(body)
 	if body == "" {
 		return book, body, fmt.Errorf("%w: body must not be empty", ErrInvalidPost)
@@ -62,7 +74,7 @@ func validatePostInput(book Book, body string) (Book, string, error) {
 }
 
 // CreatePost stores a new post by authorID about book.
-func CreatePost(db *gorm.DB, authorID uint, book Book, body string) (*Post, error) {
+func CreatePost(db *gorm.DB, authorID uint, book PostBook, body string) (*Post, error) {
 	book, body, err := validatePostInput(book, body)
 	if err != nil {
 		return nil, err
@@ -175,8 +187,8 @@ func ListPostsByUser(db *gorm.DB, me, userID uint, limit int) ([]Post, error) {
 // clients get readable error messages.
 
 type createPostRequest struct {
-	Book Book   `json:"book"`
-	Body string `json:"body"`
+	Book PostBook `json:"book"`
+	Body string   `json:"body"`
 }
 
 type updatePostRequest struct {
