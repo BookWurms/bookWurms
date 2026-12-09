@@ -20,6 +20,7 @@
 		author={book.Author}
 		description={book.DescriptionHTML}
 	/>
+	<a href={`/books/${book.ID}/ebookreader`}>Read this book</a>
 {/if}
 </div>
 
