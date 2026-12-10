@@ -4,7 +4,7 @@
 	import { onMount } from "svelte";
 	import { getContext } from "svelte";
 
-    import SearchBar from "../lib/components/search/Searchbar.svelte"
+    // import SearchBar from "../lib/components/search/Searchbar.svelte"
     import SearchBooks from "#lib/components/search/books/SearchBooks.svelte";
 	import favicon from "#lib/assets/favicon.svg";
 	import Colours from "#lib/components/colours/Colours.svelte"
@@ -12,9 +12,12 @@
 	import LoginHandler from "#lib/components/user-interface/LoginHandler.svelte";
 
 	// using global searchbar context
-	const searchContext = getContext("search");
+	const searchContext = getContext("SearchContext");
 	// let searchText = $state("");
-	
+	$effect(() => {
+		console.log("input page ", searchContext.searchText);
+	})
+
 	let searchBooksComponent;
 	searchContext.onSearch = () => searchBooksComponent.searchForBooks();
 	

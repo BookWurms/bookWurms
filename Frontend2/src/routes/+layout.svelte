@@ -17,14 +17,22 @@
 
 	// state of hidden side menue
 	let menueOpen = $state(false);
+
 	//searchbar 
-	//set context for individual pages search behaviour
-	// let searchText = $state("");
+	//set context for individual pages' search behaviour
+	//let searchText = $state("");
+	//name Context and declare all from in here that I want to be exposed to the other pages
+	//these are properties ofthis object and can be called like object.property
 	let searchContext = $state({
 		searchText: "",
-		onSearch: null
+		// onSearch: null
 	});
-	setContext("search",searchContext);
+	//setting context as variable SearchContext, to be called in the calling code
+
+	setContext("SearchContext",searchContext);
+	$effect(() => {
+		console.log("input layout ",searchContext.searchText)
+	});
 </script>
 
 <svelte:head>
@@ -32,7 +40,7 @@
 </svelte:head>
 
 <!-- side menue for all pages -->
-<Menue  	bind:menueOpen />
+<Menue bind:menueOpen />
 
 <!-- move page content when menue opens -->
 <main class:menueOpen={menueOpen}>
@@ -41,11 +49,11 @@
 
 	<!-- using global searchbar -->
 	<SearchBar 
-		bind:searchText={searchContext.searchText}
-		onSearch={() => {
-			console.log("input ",searchContext.searchText);
-			searchContext.onSearch?.();
-		}}
+		bind:search_text = {searchContext.searchText}
+		// onSearch={() => {
+		// 	// searchContext.onSearch?.();
+		// 	searchContext.searchText
+		// }}
 	/>
 	{@render children()}
 </main>
