@@ -16,7 +16,7 @@ const (
 	RoleUser  UserRole = "user"
 	RoleAdmin UserRole = "admin"
 
-	systemUsername string = "BOOKWURM"
+	systemUsername string = "Bookwurm"
 )
 
 var (
