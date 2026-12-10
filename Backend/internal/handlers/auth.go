@@ -79,6 +79,19 @@ func normalizeAndValidateEmail(email string) (string, error) {
 	return email, nil
 }
 
+func clearSessionCookie(ctx *gin.Context) {
+	ctx.SetSameSite(http.SameSiteLaxMode)
+	ctx.SetCookie(
+		sessionCookieName,
+		"",
+		-1,
+		"/",
+		"",
+		true,
+		true,
+	)
+}
+
 /*
 Login-specific helper
 
@@ -324,16 +337,7 @@ func (handler *AuthHandler) Logout(ctx *gin.Context) {
 		return
 	}
 
-	ctx.SetSameSite(http.SameSiteLaxMode)
-	ctx.SetCookie(
-		sessionCookieName,
-		"",
-		-1,
-		"/",
-		"",
-		true,
-		true,
-	)
+	clearSessionCookie(ctx)
 
 	ctx.Status(http.StatusNoContent)
 }
