@@ -39,6 +39,7 @@
 	width: 100%;
 	height: 64px;
 	box-shadow: 0 1px 0px 0 var(--shadow);
+	z-index: 2;
 }
 
 :global(main.menueOpen) .logo {
