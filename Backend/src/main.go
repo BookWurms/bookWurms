@@ -57,7 +57,6 @@ func main() {
 		log.Fatal(err)
 	}
 
-
 	/*
 	 initialize gin server context and register handlers
 	*/
@@ -100,6 +99,10 @@ func main() {
 		posts.DELETE("/:id", database.DeletePostHandler(gormDB))
 		posts.GET("/users/:id/posts", database.ListUserPostsHandler(gormDB))
 	}
+
+	feedRoutes := apiRoutes.Group("/feed", FakeAuth())
+	feedRoutes.GET("", database.FeedHandler(gormDB))
+
 	//friendRoutes := apiRoutes.Group("/friends")
 	//friends := apiRoutes.Group("/friends", AuthMiddleware())
 	friends := apiRoutes.Group("/friends", FakeAuth()) // TODO: replace with real auth middleware
