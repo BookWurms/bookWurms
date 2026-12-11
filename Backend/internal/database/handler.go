@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"io/fs"
 	"log"
+	"strconv"
 
 	"fmt"
 	"net/http"
@@ -156,5 +157,23 @@ func GetCover(db *gorm.DB) gin.HandlerFunc {
 			return
 		}
 		c.Data(http.StatusOK, "image/jpeg", image)
+	}
+}
+
+func GetEpubFile(db *gorm.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		id, err := strconv.Atoi(c.Param("id"))
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid Book ID"})
+			return
+		}
+
+		var book Book
+		if err := db.First(&book, id).Error; err != nil {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Cannot find Book"})
+			return
+		}
+
+		c.File(filepath.Join("/books", filepath.Base(book.Ebook)))
 	}
 }
