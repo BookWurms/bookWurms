@@ -1,32 +1,27 @@
 <script>
     import InputField from "#lib/components/input/InputField.svelte";
     import SubmitButton from "../buttons/SubmitButton.svelte";
+    import Icon from "../misc/icon.svelte";
     // import SearchBooks from "#lib/components/search-bars/SearchBooks.svelte";
     // let { input_text = $bindable(""), onSearch } = $props();
-    // let { input_text = $bindable("")  } = $props();
-    let { search_text = $bindable("")  } = $props();
-    // let booksFound = $state([]);
-    // let searchBooksComponent;
+    let { search_text = $bindable(""), enter_key = $bindable(false) } = $props();
+    // let { enter_key = $bindable(false) } = $props();
 
     $effect(() => {
-        console.log("Input Searchbar ", search_text);
+        // console.log("Searchbar.svelte ", search_text);
+        console.trace(search_text);
     })
 </script>
 
 <!-- text input field for search text-->
-<!-- <InputFieldSearchText bind:search_text onSearch={() => searchBooksComponent.searchForBooks()} /> -->
-<!-- <InputField bind:search_text {onSearch} /> -->
-<!-- <InputField bind:input_text /> -->
-<InputField bind:input_text={search_text} />
- 
-<!-- call async function to get database results via /api/books/search -->
-<!-- <SearchBooks/> -->
+<!-- this creates TWO boxes-->
+<!-- each <input> creates a new box. there is ONE input in InputField, so we create One for each call of the child--> 
+<!-- <InputField bind:input_text={search_text} />-->
+<!-- <InputField bind:enter_key={enter_key} /> --> 
+<InputField 
+    bind:input_text={search_text}
+    bind:enter_key={enter_key}
+/>
 
-<!-- call async function to get database results via /api/books/search -->
-<!-- <SearchBooks 
-	bind:this={searchBooksComponent}
-	search_text={search_text} 
-	bind:booksFound
-/> -->
 <!-- <SubmitButton {onSearch} /> -->
  

@@ -1,6 +1,6 @@
 <!-- text input field for search text -->
 <script>
-    let { input_text = $bindable(""), name, type, placeholder } = $props();
+    let { input_text = $bindable(""), name, type, placeholder, enter_key = $bindable(0) } = $props();
 
     //whenever reactive state changes, do this.
     $effect(() => {
@@ -22,5 +22,10 @@
     {name}
     {type}
     {placeholder}
+    onkeydown={(event) => {
+        if (event.key === "Enter") {
+            enter_key = true;
+        }
+    }}
 />
 

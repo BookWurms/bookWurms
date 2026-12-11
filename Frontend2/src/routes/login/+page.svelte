@@ -1,8 +1,13 @@
 <script>
-	import { onMount } from "svelte";
+	import { getContext, onMount } from "svelte";
 	import { goto } from "$app/navigation";
 	import LoginForm from "#lib/components/user-interface/LoginForm.svelte";
 
+	const searchContext = getContext("SearchContext");
+	$effect(() => {
+		if (searchContext.enterkey)
+			console.trace("loginRequired/books");
+	})
 	function login() {
 		goto("/feed")
 	}
