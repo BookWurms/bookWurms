@@ -99,3 +99,23 @@ func DeleteExpiredSessions(db *gorm.DB) (int64, error) {
 
 	return result.RowsAffected, nil
 }
+
+func GetActiveSessionByTokenHash(db *gorm.DB, tokenHash string) (*Session, error) {
+	if tokenHash == "" {
+		return nil, ErrEmptySessionTokenHash
+	}
+
+	var session Session
+
+	result := db.Where(
+		"token_hash = ? AND expires_at > ?",
+		tokenHash,
+		time.Now().UTC(),
+	).First(&session)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return &session, nil
+}

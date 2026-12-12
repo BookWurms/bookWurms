@@ -48,6 +48,7 @@ type loginRequest struct {
 type userResponse struct {
 	ID        uint              `json:"id"`
 	Email     string            `json:"email"`
+	Username  string            `json:"username"`
 	Role      database.UserRole `json:"role"`
 	CreatedAt time.Time         `json:"created_at"`
 }
@@ -77,6 +78,19 @@ func normalizeAndValidateEmail(email string) (string, error) {
 	}
 
 	return email, nil
+}
+
+func clearSessionCookie(ctx *gin.Context) {
+	ctx.SetSameSite(http.SameSiteLaxMode)
+	ctx.SetCookie(
+		sessionCookieName,
+		"",
+		-1,
+		"/",
+		"",
+		true,
+		true,
+	)
 }
 
 /*
@@ -192,6 +206,7 @@ func (handler *AuthHandler) Register(ctx *gin.Context) {
 	ctx.JSON(http.StatusCreated, userResponse{
 		ID:        user.ID,
 		Email:     user.Email,
+		Username:  user.Username, // FIXME: unpopulated at this point, random generate or leave empty and don't return here?
 		Role:      user.Role,
 		CreatedAt: user.CreatedAt,
 	})
@@ -300,6 +315,7 @@ func (handler *AuthHandler) Login(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, userResponse{
 		ID:        user.ID,
 		Email:     user.Email,
+		Username:  user.Username,
 		Role:      user.Role,
 		CreatedAt: user.CreatedAt,
 	})
@@ -324,16 +340,25 @@ func (handler *AuthHandler) Logout(ctx *gin.Context) {
 		return
 	}
 
-	ctx.SetSameSite(http.SameSiteLaxMode)
-	ctx.SetCookie(
-		sessionCookieName,
-		"",
-		-1,
-		"/",
-		"",
-		true,
-		true,
-	)
+	clearSessionCookie(ctx)
 
 	ctx.Status(http.StatusNoContent)
+}
+
+func (handler *AuthHandler) Me(ctx *gin.Context) {
+	user, exists := AuthenticatedUser(ctx)
+	if !exists {
+		ctx.JSON(http.StatusUnauthorized, gin.H{
+			"error": "authentication required",
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, userResponse{
+		ID:        user.ID,
+		Email:     user.Email,
+		Username:  user.Username,
+		Role:      user.Role,
+		CreatedAt: user.CreatedAt,
+	})
 }

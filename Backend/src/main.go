@@ -72,11 +72,14 @@ func main() {
 	authRoutes.POST("/register", authHandler.Register)
 	authRoutes.POST("/login", authHandler.Login)
 	authRoutes.POST("/logout", authHandler.Logout)
+	/* protected identity check */
+	authRoutes.GET("/me", handlers.AuthMiddleware(gormDB), authHandler.Me)
 
 	/* Book routes */
 	bookRoutes := apiRoutes.Group("/books")
 	bookRoutes.GET("", database.GetBooks(gormDB))
-	bookRoutes.POST("", database.UploadBook(gormDB))
+	// bookRoutes.POST("", handlers.AuthMiddleware(gormDB), database.UploadBook(gormDB)) // middleware-protected upload
+	bookRoutes.POST("", database.UploadBook(gormDB))                         // FIXME: replace with protected version when tested
 	bookRoutes.GET("/searchableFields", database.GetFieldsTagedSearchable()) //dropdown list, searchable books
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))     //match chosen text field
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                  //get the cover corresponding to the ID.
@@ -87,8 +90,13 @@ func main() {
 	/* Initialization of periodic cleanup of expired login sessions from the database */
 	go maintenance.RunSessionCleanup(gormDB, 10*time.Minute)
 
-	//friendRoutes := apiRoutes.Group("/friends")
-	//friends := apiRoutes.Group("/friends", AuthMiddleware())
+	//friendRoutes := apiRoutes.Group("/friends") // TODO: delete?
+	/*
+		TODO: test first and modify friend handler functions if needed
+		info retrieved from gin context differs:
+		currently getting userID as uint, but middleware stores the whole user struct containing the field "ID"
+	*/
+	// friends := apiRoutes.Group("/friends", handlers.AuthMiddleware(gormDB))
 	friends := apiRoutes.Group("/friends", FakeAuth()) // TODO: replace with real auth middleware
 	{
 		friends.GET("", database.ListFriendsHandler(gormDB))
