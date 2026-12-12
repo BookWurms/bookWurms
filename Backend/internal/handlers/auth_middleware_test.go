@@ -16,8 +16,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// Opens the dedicated PostgreSQL test database and ensures
-// that the required tables exist.
+/* Opens the dedicated PostgreSQL test database and ensures that the required tables exist. */
 func openMiddlewareTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
 
@@ -33,7 +32,7 @@ func openMiddlewareTestDB(t *testing.T) *gorm.DB {
 
 	sqlDB, err := db.DB()
 	if err != nil {
-		t.Fatalf("failed to retrieve underlying database connection: %v", err)
+		t.Fatalf("failed to retrieve database connection: %v", err)
 	}
 
 	if err := sqlDB.Ping(); err != nil {
@@ -42,7 +41,7 @@ func openMiddlewareTestDB(t *testing.T) *gorm.DB {
 
 	t.Cleanup(func() {
 		if err := sqlDB.Close(); err != nil {
-			t.Errorf("failed to close test database connection: %v", err)
+			t.Errorf("failed to close test database: %v", err)
 		}
 	})
 
@@ -56,27 +55,10 @@ func openMiddlewareTestDB(t *testing.T) *gorm.DB {
 	return db
 }
 
-// Creates a test router with authentication middleware
-// and a downstream handler.
-func newAuthMiddlewareTestRouter(
-	db *gorm.DB,
-	next gin.HandlerFunc,
-) *gin.Engine {
-	gin.SetMode(gin.TestMode)
-
-	router := gin.New()
-
-	router.GET(
-		"/protected",
-		AuthMiddleware(db),
-		next,
-	)
-
-	return router
-}
-
-// Creates a user and an associated session in the test database.
-// Returns the user and the raw session token.
+/*
+Creates a user and an associated session in the test database.
+Returns the user and the raw session token.
+*/
 func createMiddlewareTestSession(
 	t *testing.T,
 	db *gorm.DB,
@@ -96,14 +78,6 @@ func createMiddlewareTestSession(
 		t.Fatalf("failed to create test user: %v", err)
 	}
 
-	// Register cleanup immediately after creating the user.
-	t.Cleanup(func() {
-		db.Where("user_id = ?", user.ID).
-			Delete(&database.Session{})
-
-		db.Delete(&database.User{}, user.ID)
-	})
-
 	token := fmt.Sprintf("middleware-test-token-%s", suffix)
 
 	session := database.Session{
@@ -116,212 +90,155 @@ func createMiddlewareTestSession(
 		t.Fatalf("failed to create test session: %v", err)
 	}
 
+	t.Cleanup(func() {
+		db.Where("user_id = ?", user.ID).
+			Delete(&database.Session{})
+
+		db.Delete(&database.User{}, user.ID)
+	})
+
 	return user, token
 }
 
-// Checks that a request receives HTTP 401 Unauthorized.
-func assertUnauthorized(
-	t *testing.T,
-	router *gin.Engine,
-	request *http.Request,
-) {
-	t.Helper()
-
-	response := httptest.NewRecorder()
-
-	router.ServeHTTP(response, request)
-
-	if response.Code != http.StatusUnauthorized {
-		t.Errorf(
-			"expected status %d, got %d",
-			http.StatusUnauthorized,
-			response.Code,
-		)
-	}
-}
-
-func TestAuthMiddlewareNoCookie(t *testing.T) {
-	handlerCalled := false
-
-	router := newAuthMiddlewareTestRouter(
-		nil,
-		func(ctx *gin.Context) {
-			handlerCalled = true
-			ctx.Status(http.StatusOK)
-		},
-	)
-
-	request := httptest.NewRequest(
-		http.MethodGet,
-		"/protected",
-		nil,
-	)
-
-	assertUnauthorized(t, router, request)
-
-	if handlerCalled {
-		t.Error("protected handler should not have been called")
-	}
-}
-
-func TestAuthMiddlewareEmptyCookie(t *testing.T) {
-	handlerCalled := false
-
-	router := newAuthMiddlewareTestRouter(
-		nil,
-		func(ctx *gin.Context) {
-			handlerCalled = true
-			ctx.Status(http.StatusOK)
-		},
-	)
-
-	request := httptest.NewRequest(
-		http.MethodGet,
-		"/protected",
-		nil,
-	)
-
-	request.AddCookie(&http.Cookie{
-		Name:  sessionCookieName,
-		Value: "",
-	})
-
-	assertUnauthorized(t, router, request)
-
-	if handlerCalled {
-		t.Error("protected handler should not have been called")
-	}
-}
-
-func TestAuthMiddlewareUnknownToken(t *testing.T) {
-	db := openMiddlewareTestDB(t)
-
-	handlerCalled := false
-
-	router := newAuthMiddlewareTestRouter(
-		db,
-		func(ctx *gin.Context) {
-			handlerCalled = true
-			ctx.Status(http.StatusOK)
-		},
-	)
-
-	request := httptest.NewRequest(
-		http.MethodGet,
-		"/protected",
-		nil,
-	)
-
-	request.AddCookie(&http.Cookie{
-		Name:  sessionCookieName,
-		Value: "unknown-session-token",
-	})
-
-	assertUnauthorized(t, router, request)
-
-	if handlerCalled {
-		t.Error("protected handler should not have been called")
-	}
-}
-
-func TestAuthMiddlewareExpiredSession(t *testing.T) {
-	db := openMiddlewareTestDB(t)
-
-	_, token := createMiddlewareTestSession(
-		t,
-		db,
-		time.Now().Add(-time.Hour),
-	)
-
-	handlerCalled := false
-
-	router := newAuthMiddlewareTestRouter(
-		db,
-		func(ctx *gin.Context) {
-			handlerCalled = true
-			ctx.Status(http.StatusOK)
-		},
-	)
-
-	request := httptest.NewRequest(
-		http.MethodGet,
-		"/protected",
-		nil,
-	)
-
-	request.AddCookie(&http.Cookie{
+/* Creates a session cookie with value: <token> */
+func sessionCookie(token string) *http.Cookie {
+	return &http.Cookie{
 		Name:  sessionCookieName,
 		Value: token,
-	})
-
-	assertUnauthorized(t, router, request)
-
-	if handlerCalled {
-		t.Error("protected handler should not have been called")
 	}
 }
 
-func TestAuthMiddleware_ValidSession(t *testing.T) {
+func TestAuthMiddleware(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
 	db := openMiddlewareTestDB(t)
 
-	user, token := createMiddlewareTestSession(
-		t,
-		db,
-		time.Now().Add(time.Hour),
-	)
+	tests := []struct {
+		name              string
+		setup             func(t *testing.T, db *gorm.DB) (*http.Cookie, uint)
+		wantStatus        int
+		wantHandlerCalled bool
+	}{
+		{
+			name: "no cookie",
+			setup: func(t *testing.T, db *gorm.DB) (*http.Cookie, uint) {
+				return nil, 0
+			},
+			wantStatus:        http.StatusUnauthorized,
+			wantHandlerCalled: false,
+		},
+		{
+			name: "empty cookie",
+			setup: func(t *testing.T, db *gorm.DB) (*http.Cookie, uint) {
+				return sessionCookie(""), 0
+			},
+			wantStatus:        http.StatusUnauthorized,
+			wantHandlerCalled: false,
+		},
+		{
+			name: "unknown token",
+			setup: func(t *testing.T, db *gorm.DB) (*http.Cookie, uint) {
+				return sessionCookie("unknown-session-token"), 0
+			},
+			wantStatus:        http.StatusUnauthorized,
+			wantHandlerCalled: false,
+		},
+		{
+			name: "expired session",
+			setup: func(t *testing.T, db *gorm.DB) (*http.Cookie, uint) {
+				_, token := createMiddlewareTestSession(
+					t,
+					db,
+					time.Now().Add(-time.Hour),
+				)
 
-	handlerCalled := false
-	var authenticatedUserID uint
+				return sessionCookie(token), 0
+			},
+			wantStatus:        http.StatusUnauthorized,
+			wantHandlerCalled: false,
+		},
+		{
+			name: "valid session",
+			setup: func(t *testing.T, db *gorm.DB) (*http.Cookie, uint) {
+				user, token := createMiddlewareTestSession(
+					t,
+					db,
+					time.Now().Add(time.Hour),
+				)
 
-	router := newAuthMiddlewareTestRouter(
-		db,
-		func(ctx *gin.Context) {
-			handlerCalled = true
+				return sessionCookie(token), user.ID
+			},
+			wantStatus:        http.StatusOK,
+			wantHandlerCalled: true,
+		},
+	}
 
-			authenticatedUser, exists := AuthenticatedUser(ctx)
-			if !exists {
-				ctx.Status(http.StatusInternalServerError)
-				return
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			/* test setup */
+			cookie, expectedUserID := tt.setup(t, db)
+
+			handlerCalled := false
+			var authenticatedUserID uint
+
+			router := gin.New()
+
+			router.GET(
+				"/protected",
+				AuthMiddleware(db),
+				func(ctx *gin.Context) {
+					handlerCalled = true
+
+					user, exists := AuthenticatedUser(ctx)
+					if !exists {
+						ctx.Status(http.StatusInternalServerError)
+						return
+					}
+
+					authenticatedUserID = user.ID
+					ctx.Status(http.StatusOK)
+				},
+			)
+
+			request := httptest.NewRequest(
+				http.MethodGet,
+				"/protected",
+				nil,
+			)
+
+			if cookie != nil {
+				request.AddCookie(cookie)
 			}
 
-			authenticatedUserID = authenticatedUser.ID
+			response := httptest.NewRecorder()
 
-			ctx.Status(http.StatusOK)
-		},
-	)
+			/* imitate "send" request */
+			router.ServeHTTP(response, request)
 
-	request := httptest.NewRequest(
-		http.MethodGet,
-		"/protected",
-		nil,
-	)
+			/* check results */
+			if response.Code != tt.wantStatus {
+				t.Errorf(
+					"expected status %d, got %d",
+					tt.wantStatus,
+					response.Code,
+				)
+			}
 
-	request.AddCookie(&http.Cookie{
-		Name:  sessionCookieName,
-		Value: token,
-	})
+			if handlerCalled != tt.wantHandlerCalled {
+				t.Errorf(
+					"expected handler called to be %t, got %t",
+					tt.wantHandlerCalled,
+					handlerCalled,
+				)
+			}
 
-	response := httptest.NewRecorder()
-
-	router.ServeHTTP(response, request)
-
-	if response.Code != http.StatusOK {
-		t.Errorf(
-			"expected status %d, got %d",
-			http.StatusOK,
-			response.Code,
-		)
-	}
-
-	if !handlerCalled {
-		t.Error("protected handler should have been called")
-	}
-
-	if authenticatedUserID != user.ID {
-		t.Errorf(
-			"expected authenticated user ID %d, got %d",
-			user.ID,
-			authenticatedUserID,
-		)
+			if expectedUserID != 0 && authenticatedUserID != expectedUserID {
+				t.Errorf(
+					"expected authenticated user ID %d, got %d",
+					expectedUserID,
+					authenticatedUserID,
+				)
+			}
+		})
 	}
 }
