@@ -101,6 +101,10 @@ func main() {
 		friends.DELETE("/requests/:id", database.CancelFriendRequestHandler(gormDB))
 	}
 
+	/* WebSocket routes */
+	websocketRoutes := apiRoutes.Group("/websocket")
+	websocketRoutes.GET("/upgrade", handlers.Upgrade)
+
 	if err := runServer(":50000", router); err != nil {
 		log.Fatal(err)
 	}
