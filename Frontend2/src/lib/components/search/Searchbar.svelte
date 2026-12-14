@@ -18,10 +18,26 @@
 <!-- each <input> creates a new box. there is ONE input in InputField, so we create One for each call of the child--> 
 <!-- <InputField bind:input_text={search_text} />-->
 <!-- <InputField bind:enter_key={enter_key} /> --> 
-<InputField 
-    bind:input_text={search_text}
-    bind:enter_key={enter_key}
-/>
 
-<!-- <SubmitButton {onSearch} /> -->
+<!-- making a class for padding around bar -->
+ <div class="SearchBar">
+    <InputField 
+        bind:input_text={search_text}
+        bind:enter_key={enter_key}
+    />
+    <!-- <SubmitButton {onSearch} /> -->
+</div>
+
+<style>
+    .SearchBar {
+        margin-bottom: 25px;
+        /* margin-inline: auto; */
+        margin-left: auto;
+        margin-right: auto;
+
+        width: fit-content;
+    }
+</style>
+
+
  

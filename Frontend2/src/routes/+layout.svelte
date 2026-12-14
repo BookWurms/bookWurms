@@ -47,7 +47,6 @@
 <main class:menueOpen={menueOpen}>
 	<!-- Header -->
 	<Header />
-
 	<!-- using global searchbar -->
 	<SearchBar 
 		bind:search_text = {searchContext.searchText}
@@ -64,7 +63,9 @@
 	/* move page to the right when menue opens */
 	main {
 		transition: margin-left 0.5s;
-		padding-top: 200px;
+		/* less white space between logo header and searchbar */
+		/* padding-top: 200px; */
+		padding-top: 75px;
 	}
 
 	main.menueOpen {

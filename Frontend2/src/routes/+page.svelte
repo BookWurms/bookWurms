@@ -31,7 +31,7 @@
 	// 	console.trace("page: if searchContext.enterKey");
 	$effect(() => {
 		if (searchContext.enterKey)
-			console.trace("page: if searchContext.enterKey");
+			console.trace("page: if searchContext.enterKey", searchContext.searchText);
 	})
 	
 	function login() {

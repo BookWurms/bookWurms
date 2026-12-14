@@ -128,7 +128,7 @@ func SearchBooklistInAnyField(datasbase *gorm.DB) gin.HandlerFunc {
 		var booklist []Book
 
 		field := webpage_context.Query("field")
-		search_text := webpage_context.Query(("search_text"))
+		search_text := webpage_context.Query("search_text")
 		log.Println("handler.go:SearchBookListInAnyField()", field, search_text)
 		datasbase.Where(field+"= ?", search_text).Find(&booklist) //FIXME: field+"= ?" is a potential SQL injection
 		//format result to JSON)
@@ -140,7 +140,9 @@ func SearchBooklistInAnyField(datasbase *gorm.DB) gin.HandlerFunc {
 func SearchBooklistInAllFields(database *gorm.DB) gin.HandlerFunc {
 	return func(webpage_context *gin.Context) {
 		var booklist []Book
-		database.Where("Author= ?", webpage_context.Query("search_text")).Find(&booklist)
+		// log.Println("handler: ", webpage_context.Query("search_text"))
+		log.Println("handler: ", webpage_context.Request.URL.RawQuery)
+		database.Where("Author= ?", webpage_context.Request.URL.RawQuery).Find(&booklist)
 		webpage_context.JSON(200, booklist)
 	}
 }
