@@ -47,7 +47,7 @@
 	})
 </script>
 	
-<!-- Hand into grid searched for book list -->
+<!-- Hand into grid our searched for book list -->
 <!-- <BookGrid buttonOnClicked={openBookPage} /> -->
 <BookSearchedForGrid { books } buttonOnClicked={openBookPage} />
 

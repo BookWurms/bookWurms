@@ -7,14 +7,9 @@
 	let 	numberOfColumns = 2;
 	let { buttonOnClicked, addToLibrary, books } = $props();
 
-	// let books = $state([]);
 	let page = $state(1);
 	let totalPages = $derived(Math.ceil(books.length / booksPerPage));
 
-	// onMount(async () => {
-	// 	const response = await fetch("/api/books");
-	// 	books = await response.json();
-	// });
 </script>
 
 <div class ="grid" style:--columns={numberOfColumns}>

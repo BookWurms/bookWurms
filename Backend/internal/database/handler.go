@@ -148,15 +148,10 @@ func SearchBooklistInAllFields(database *gorm.DB) gin.HandlerFunc {
 			webpage_context.JSON(http.StatusBadRequest, gin.H{"error": "Invalid search text"})
 			return
 		}
-		// log.Println("handler: ", webpage_context.Query("search_text"))
+
 		log.Println("handler.go:SearchBooklistInAllFields: ", search_text)
 
-		// search in three fields
-		// database.Where("Author= ?", search_text).Find(&booklist)
-		// database.Where("Author = ? OR Title = ? OR ISBN = ?", search_text, search_text, search_text).Find((&booklist))
-		//not exact spelling
-		// database.Where("Author LIKE ? OR Title LIKE ? OR ISBN LIKE ?", search_text, search_text, search_text).Find((&booklist))
-		//not case sensitive LIKE
+		// search in three fields, not exact spelling, not case sensitive LIKE
 		database.Where("Author ILIKE ? OR Title ILIKE ? OR ISBN ILIKE ? ", search_text, search_text, search_text).Find((&booklist))
 		webpage_context.JSON(200, booklist)
 	}
