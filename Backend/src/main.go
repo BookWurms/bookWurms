@@ -47,7 +47,11 @@ func main() {
 
 	if err := database.MigrateFriendships(gormDB); err != nil {
 		log.Fatal(err)
-	}
+	} // FIXME: maybe move into MigrateAllTables() ?
+
+	if err := database.CreateSystemUser(gormDB); err != nil {
+		log.Fatal(err)
+	} // FIXME: maybe move into MigrateAllTables() ?
 
 	/*
 	 initialize gin server context and register handlers
@@ -79,7 +83,7 @@ func main() {
 	bookRoutes.GET("/searchInAllFields", database.SearchBooklistInAllFields(gormDB)) //Serch in ALL fields for the text
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                          //get the cover corresponding to the ID.
 	bookRoutes.GET("/external", externalHandler.SearchBooks)                         // Open Library, not saved
-
+	bookRoutes.GET("/:id/file", database.GetEpubFile(gormDB))
 	bookRoutes.GET("/combined-search", bookHandler.SearchBooksTitleAuthorIsbn)
 
 	/* Initialization of periodic cleanup of expired login sessions from the database */

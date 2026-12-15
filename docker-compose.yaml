@@ -4,6 +4,14 @@
 
 name: bookwurms
 
+# log rotation: Docker keeps at most 3 files of 10 MB per service and deletes
+# the oldest automatically (server logs contain IP addresses, see privacy page)
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 networks:
   db_network:
   caddy_network:
@@ -18,6 +26,7 @@ services:
   # Final Production Services:
   #
   postgres-db:
+    logging: *default-logging
     image: postgres:18-alpine3.24
     restart: unless-stopped
     env_file: .env
@@ -36,6 +45,7 @@ services:
       start_period: 10s
 
   go-backend:
+    logging: *default-logging
     build: ./Backend
     restart: unless-stopped
     env_file: .env
@@ -77,6 +87,7 @@ services:
 
   # TODO: svelte version of caddy, rename to frontend-caddy latter
   caddy-frontend:
+    logging: *default-logging
     build:
       context: ./Frontend2
       target: prod

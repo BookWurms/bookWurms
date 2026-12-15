@@ -2,6 +2,7 @@ package database
 
 import (
 	"errors"
+	"fmt"
 	"time"
 
 	"gorm.io/gorm"
@@ -212,4 +213,29 @@ func AreFriends(db *gorm.DB, a, b uint) (bool, error) {
 		StatusAccepted, a, b, b, a,
 	).Count(&count).Error
 	return count > 0, err
+}
+
+func CreateSystemFriendship(db *gorm.DB, newUser *User) error {
+	if newUser == nil || newUser.ID == 0 {
+		return errors.New("invalid user")
+	}
+
+	var systemUser User
+	if err := db.Where("username = ?", systemUsername).First(&systemUser).Error; err != nil {
+		return fmt.Errorf("failed to find system user: %w", err)
+	}
+
+	systemFriendship := Friendship{
+		RequesterID: systemUser.ID,
+		Requester:   systemUser,
+		AddresseeID: newUser.ID,
+		Addressee:   *newUser,
+		Status:      StatusAccepted,
+	}
+
+	if err := db.Create(&systemFriendship).Error; err != nil {
+		return fmt.Errorf("failed to create system friendship: %w", err)
+	}
+
+	return nil
 }

@@ -62,7 +62,7 @@
 	/* move page to the right when menue opens */
 	main {
 		transition: margin-left 0.5s;
-		padding-top: 75px;
+		padding-top: 100px;
 	}
 
 	main.menueOpen {

@@ -31,6 +31,7 @@ func TestBookEmpty(t *testing.T) {
 // with real external API call, this test may fail if the API changes or is down
 func TestBookExample(t *testing.T) {
 	const search = "dune"
+	const duneDescription = "Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, heir to a noble family tasked with ruling an inhospitable world where the only thing of value is the \"spice\" melange, a drug capable of extending life and enhancing consciousness. Coveted across the known universe, melange is a prize worth killing for...\r\n\r\nWhen House Atreides is betrayed, the destruction of Paul's family will set the boy on a journey toward a destiny greater than he could ever have imagined. And as he evolves into the mysterious man known as Muad'Dib, he will bring to fruition humankind's most ancient and unattainable dream.\r\n\r\nA stunning blend of adventure and mysticism, environmentalism and politics, Dune won the first Nebula Award, shared the Hugo Award, and formed the basis of what is undoubtedly the grandest epic in science fiction."
 	books, err := NewClient().Search(context.Background(), search)
 	if err != nil {
 		t.Fatalf("Expected no error, got %v", err)
@@ -40,7 +41,8 @@ func TestBookExample(t *testing.T) {
 	}
 	expected := Book{Key: "/works/OL893414W",
 		Title: "Dune", Authors: []string{"Frank Herbert"},
-		FirstPublishYear: 1965, CoverID: 11481354}
+		FirstPublishYear: 1965, CoverID: 11481354, EditionCount: 155,
+		DescriptionString: duneDescription}
 
 	if !reflect.DeepEqual(books[0], expected) {
 		t.Fatalf("Expected first book to be:\n%+v not:\n%+v", expected, books[0])
