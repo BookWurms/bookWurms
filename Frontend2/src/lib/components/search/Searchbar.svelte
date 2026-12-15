@@ -25,7 +25,7 @@
         bind:input_text={search_text}
         bind:enter_key={enter_key}
     />
-    <!-- <SubmitButton {onSearch} /> -->
+    <SubmitButton bind:enter_key={enter_key}  />
 </div>
 
 <style>
