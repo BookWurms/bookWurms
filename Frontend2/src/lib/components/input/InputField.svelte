@@ -29,3 +29,16 @@
     }}
 />
 
+<style> 
+    input {
+       border: none;
+       background: transparent;
+       font-size: 20px;
+       font-weight: 500;
+       color: var(--primary);
+
+       /* no border on typing */
+       outline: none;
+    }
+</style>
+

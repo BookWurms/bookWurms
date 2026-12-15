@@ -24,15 +24,36 @@
 		books = await response.json();
 	}
 
-	async function searchBooks() {
+	async function searchBooks(saveHistory = true) {
 		const response = await fetch("/api/books/searchInAllFields?" + encodeURIComponent(searchContext.searchText));
 		books = await response.json();
+
+		//change URL
+		if (saveHistory){
+			history.pushState(
+				null,
+				"",
+				"?search=" + encodeURIComponent(searchContext.searchText)
+			);
+		}
 	}
 	
 	onMount(async () => {
-		// const response = await fetch("/api/books");
-		// books = await response.json();
-		getAllBooks();
+		window.addEventListener("popstate", async () => {
+			// const response = await fetch("/api/books");
+			// books = await response.json();
+
+			// recreate page from history or bookmark
+			const params = new URLSearchParams(window.location.search);
+			searchContext.searchText = params.get("search");
+
+			if (searchContext.searchText) {
+				await searchBooks(false);
+			}
+			else {
+				getAllBooks();
+			}
+		});
 	});
 
 	$effect(() => {
