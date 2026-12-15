@@ -1,6 +1,7 @@
 <script>
 	import { onMount, tick } from "svelte";
 	import BookGrid from "#lib/components/grids/BookGrid.svelte";
+	import BookSearchedForGrid from "#lib/components/grids/BookGrid_TakeInBookList.svelte"
 	import BookPreviewCard from "#lib/components/cards/BookPreviewCard.svelte";
     import { goto } from "$app/navigation";
 	import { getContext } from "svelte";
@@ -16,29 +17,39 @@
 		}
 	}
 	
+	let books = $state([]);
+	
+	async function getAllBooks() {
+		const response = await fetch("/api/books");
+		books = await response.json();
+	}
+
 	async function searchBooks() {
 		const response = await fetch("/api/books/searchInAllFields?" + encodeURIComponent(searchContext.searchText));
 		books = await response.json();
-		
 	}
-	let books = $state([]);
 	
 	onMount(async () => {
-		const response = await fetch("/api/books");
-		books = await response.json();
+		// const response = await fetch("/api/books");
+		// books = await response.json();
+		getAllBooks();
 	});
 
 	$effect(() => {
 		if (searchContext.enterKey)
-		{
-			searchBooks();
+		{ 
+			if (searchContext.searchText)
+				searchBooks();
+			else
+				getAllBooks();
 			searchContext.enterKey = false;
 		}
 	})
-	</script>
+</script>
 	
-<BookGrid buttonOnClicked={openBookPage} />
- <!-- <BookGrid { books } buttonOnClicked={openBookPage} /> -->
+<!-- Hand into grid searched for book list -->
+<!-- <BookGrid buttonOnClicked={openBookPage} /> -->
+<BookSearchedForGrid { books } buttonOnClicked={openBookPage} />
 
 <center>
 	<a href="/">back</a><br>

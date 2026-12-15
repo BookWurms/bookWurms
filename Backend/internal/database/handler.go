@@ -7,6 +7,7 @@ import (
 
 	"fmt"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"reflect"
 
@@ -140,9 +141,14 @@ func SearchBooklistInAnyField(datasbase *gorm.DB) gin.HandlerFunc {
 func SearchBooklistInAllFields(database *gorm.DB) gin.HandlerFunc {
 	return func(webpage_context *gin.Context) {
 		var booklist []Book
+		search_text, search_error := url.QueryUnescape(webpage_context.Request.URL.RawQuery)
+		if search_error != nil {
+			webpage_context.JSON(http.StatusBadRequest, gin.H{"error": "Invalid search text"})
+			return
+		}
 		// log.Println("handler: ", webpage_context.Query("search_text"))
-		log.Println("handler: ", webpage_context.Request.URL.RawQuery)
-		database.Where("Author= ?", webpage_context.Request.URL.RawQuery).Find(&booklist)
+		log.Println("handler: ", search_text)
+		database.Where("Author= ?", search_text).Find(&booklist)
 		webpage_context.JSON(200, booklist)
 	}
 }
