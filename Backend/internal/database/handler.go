@@ -142,13 +142,22 @@ func SearchBooklistInAllFields(database *gorm.DB) gin.HandlerFunc {
 	return func(webpage_context *gin.Context) {
 		var booklist []Book
 		search_text, search_error := url.QueryUnescape(webpage_context.Request.URL.RawQuery)
+		//wildcards for LIKE select in database fields, so it looks INSIDE the whole content
+		search_text = "%" + search_text + "%"
 		if search_error != nil {
 			webpage_context.JSON(http.StatusBadRequest, gin.H{"error": "Invalid search text"})
 			return
 		}
 		// log.Println("handler: ", webpage_context.Query("search_text"))
-		log.Println("handler: ", search_text)
-		database.Where("Author= ?", search_text).Find(&booklist)
+		log.Println("handler.go:SearchBooklistInAllFields: ", search_text)
+
+		// search in three fields
+		// database.Where("Author= ?", search_text).Find(&booklist)
+		// database.Where("Author = ? OR Title = ? OR ISBN = ?", search_text, search_text, search_text).Find((&booklist))
+		//not exact spelling
+		// database.Where("Author LIKE ? OR Title LIKE ? OR ISBN LIKE ?", search_text, search_text, search_text).Find((&booklist))
+		//not case sensitive LIKE
+		database.Where("Author ILIKE ? OR Title ILIKE ? OR ISBN ILIKE ? ", search_text, search_text, search_text).Find((&booklist))
 		webpage_context.JSON(200, booklist)
 	}
 }
