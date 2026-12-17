@@ -30,30 +30,40 @@
 
 		//change URL
 		if (saveHistory){
-			history.pushState(
-				null,
-				"",
-				"?search=" + encodeURIComponent(searchContext.searchText)
-			);
+			// history.pushState(
+			// 	null,
+			// 	"",
+			// 	"?search=" + encodeURIComponent(searchContext.searchText)
+			// );
+			//define parametersearch=+<searchText> for url
+			window.location.href = "/books?text=" + encodeURIComponent(searchContext.searchText)
 		}
 	}
 	
-	onMount(async () => {
-		window.addEventListener("popstate", async () => {
+	onMount(() => {
+		async function restorePage () {
 			// const response = await fetch("/api/books");
 			// books = await response.json();
-
+			
 			// recreate page from history or bookmark
 			const params = new URLSearchParams(window.location.search);
-			searchContext.searchText = params.get("search");
-
+			searchContext.searchText = params.get("text") || "";
+			
 			if (searchContext.searchText) {
 				await searchBooks(false);
 			}
 			else {
 				getAllBooks();
 			}
-		});
+		}
+		window.addEventListener("popstate", restorePage);
+
+		//restore bookmark
+		restorePage();
+
+		return () => {
+			window.addEventListener("popstate", restorePage);
+		}
 	});
 
 	$effect(() => {
