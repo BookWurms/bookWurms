@@ -3,8 +3,8 @@
 </script>
 
 <!-- svelte event attribut 'onclick' -->
-<button onclick={() => enter_key = true}>
-    <!-- <title>Search Now Button</title> -->
+<button title = "Search Now Button"
+    onclick={() => enter_key = true}>
     <svg xmlns="http://www.w3.org/2000/svg" 
         width="24" 
         height="24" 

@@ -14,13 +14,11 @@
 
 	// using global searchbar context
 	const searchContext = getContext("SearchContext");
-	// let searchText = $state("");
 	$effect(() => {
 		console.log("input page ", searchContext.searchText);
 	})
 
-	
-	//no ordinary iff, as we need to get on-the-spot changes
+	//no ordinary if, as we need to get on-the-spot changes
 	$effect(() => {
 		if (searchContext.enterKey)
 			console.trace("page: if searchContext.enterKey", searchContext.searchText);
@@ -38,11 +36,6 @@
 
 
 <a href="/terms">terms</a><br>
-
-<!-- search bar -->
-<!-- we do not call searchbar here anymore as it is in global layout.Colours -->
-<!-- we react on emter_key true in InputField -->
-<!-- now we call page individual function on Enter-key -->
 
 <style>
 	.page {

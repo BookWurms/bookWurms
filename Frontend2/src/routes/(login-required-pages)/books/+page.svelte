@@ -8,7 +8,6 @@
 
 	const searchContext = getContext("SearchContext");
 	
-	
 	function openBookPage(id) {
 		goto(`/books/${id}`);
 		
@@ -30,12 +29,9 @@
 
 		//change URL
 		if (saveHistory){
-			// history.pushState(
-			// 	null,
-			// 	"",
-			// 	"?search=" + encodeURIComponent(searchContext.searchText)
-			// );
-			//define parametersearch=+<searchText> for url
+			//href tells the browser to navigate to that page and changes the url
+			//and creates browser history entry
+			//location = the current pages url objects
 			window.location.href = "/books?text=" + encodeURIComponent(searchContext.searchText)
 		}
 	}

@@ -21,7 +21,7 @@
 	//searchbar 
 	//set context for individual pages' search behaviour
 	//name Context and declare all from in here that I want to be exposed to the other pages
-	//these are properties ofthis object and can be called like object.property
+	//these are properties of this object and can be called like object.property
 	let searchContext = $state({
 		searchText: "",
 		enterKey: 0,

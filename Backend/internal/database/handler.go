@@ -138,7 +138,7 @@ func SearchBooklistInAnyField(datasbase *gorm.DB) gin.HandlerFunc {
 	}
 }
 
-// get all books where any field matches the search text
+// get all books where any field of Author, Title or ISBN matches the search text
 func SearchBooklistInAllFields(database *gorm.DB) gin.HandlerFunc {
 	return func(webpage_context *gin.Context) {
 		var booklist []Book
@@ -153,6 +153,7 @@ func SearchBooklistInAllFields(database *gorm.DB) gin.HandlerFunc {
 		log.Println("handler.go:SearchBooklistInAllFields: ", search_text)
 
 		// search in three fields, not exact spelling, not case sensitive LIKE
+		// LIKE looks for any match, not the exact whole text needs to match
 		database.Where("Author ILIKE ? OR Title ILIKE ? OR ISBN ILIKE ? ", search_text, search_text, search_text).Find((&booklist))
 		webpage_context.JSON(200, booklist)
 	}

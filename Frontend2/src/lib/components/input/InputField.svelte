@@ -8,15 +8,6 @@
     });
 </script>
 
-
-<!-- <input
-    bind:value={input_text}
-    {name}
-    {type}
-    {placeholder}
-    required
-/> -->
-
 <input
     bind:value={input_text}
     {name}

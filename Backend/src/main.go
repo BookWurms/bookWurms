@@ -80,7 +80,7 @@ func main() {
 
 	bookRoutes.GET("/searchableFields", database.GetFieldsTagedSearchable())         //dropdown list, searchable books
 	bookRoutes.GET("/search", database.SearchBooklistInAnyField(gormDB))             //match chosen text field
-	bookRoutes.GET("/searchInAllFields", database.SearchBooklistInAllFields(gormDB)) //Serch in ALL fields for the text
+	bookRoutes.GET("/searchInAllFields", database.SearchBooklistInAllFields(gormDB)) //Serch in three fields authior, title and isbn for the text
 	bookRoutes.GET("/:id/cover", database.GetCover(gormDB))                          //get the cover corresponding to the ID.
 	bookRoutes.GET("/external", externalHandler.SearchBooks)                         // Open Library, not saved
 	bookRoutes.GET("/:id/file", database.GetEpubFile(gormDB))
