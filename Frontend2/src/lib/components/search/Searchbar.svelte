@@ -30,10 +30,10 @@
 
 <style>
     .SearchBar {
-        margin-bottom: 25px;
+        /* margin-bottom: 25px; */
         /* margin-inline: auto; */
-        margin-left: auto;
-        margin-right: auto;
+        /* margin-left: auto; */
+        /* margin-right: auto; */
 
         width: fit-content;
 
