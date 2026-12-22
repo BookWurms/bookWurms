@@ -38,7 +38,7 @@ func Upgrade(ctx *gin.Context) {
 	}
 	defer connection.Close()
 	for {
-		connection.WriteJSON(gin.H{"test": "1"})
+		connection.WriteJSON(gin.H{"type": "test", "data": "1"})
 		time.Sleep(1 * time.Second)
 		// var _, _, err = connection.ReadMessage()
 		// if err != nil {
@@ -49,3 +49,5 @@ func Upgrade(ctx *gin.Context) {
 	}
 
 }
+
+// curl -i -N -k --http1.1 -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" https://localhost:8444/api/websocket/upgrade
