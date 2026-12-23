@@ -25,9 +25,7 @@ TODO: @ThiloSchueller add a project description
 
 
 
-### Frontend (old)
-
-### Frontend2 (new)
+### Frontend
 Svelte as Frontend framework. The Web-Pages are in `routes/` there needs to be a directory with the name of the route and the page is named every time `+page.svelte`
 
 - https://localhost:8444/ (production: website)
