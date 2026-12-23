@@ -25,7 +25,7 @@
         bind:input_text={search_text}
         bind:enter_key={enter_key}
     />
-    <!-- <SubmitButton {onSearch} /> -->
+    <SubmitButton bind:enter_key={enter_key}  />
 </div>
 
 <style>
@@ -36,6 +36,18 @@
         margin-right: auto;
 
         width: fit-content;
+
+        /* make input field and submit button into ONE box */
+        /* put both boxes together with no gab */
+        display: flex;
+        align-items: center;
+        border: 5px solid;
+        border-color: var(--primary);
+        border-radius:  20px;
+        font-size: 20px;
+
+        /* padding between border outline and actual fiel or button */
+        padding: 5px 10px;
     }
 </style>
 

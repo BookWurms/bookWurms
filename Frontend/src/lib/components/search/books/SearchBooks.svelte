@@ -10,13 +10,6 @@
     // async function searchForBooks() {
     export async function searchForBooks() {
         console.log(searchText);
-        //search in ALL fields
-        // const response = await fetch(
-        //     "/api/books/search?field=" +
-        //         encodeURIComponent(optionField) +
-        //         "&search_text=" +
-        //         encodeURIComponent(search_text),
-        // );
         const response = await fetch(
             "/api/books/search?field=Author" +
                 "&search_text=" +
@@ -27,15 +20,15 @@
         booksFound = await response.json();
         console.log(" ", booksFound);
 
-    //     //chabge URL
-    //     history.pushState(
-    //         null,
-    //         "",
-    //         "/?field=" +
-    //             encodeURIComponent(optionField) +
-    //             "&search_text=" +
-    //             encodeURIComponent(search_text),
-    //     );
+        //chabge URL
+        history.pushState(
+            null,
+            "",
+            "/?field=" +
+                encodeURIComponent(optionField) +
+                "&search_text=" +
+                encodeURIComponent(search_text),
+        );
     }
 </script>
 

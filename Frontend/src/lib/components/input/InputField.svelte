@@ -8,15 +8,6 @@
     });
 </script>
 
-
-<!-- <input
-    bind:value={input_text}
-    {name}
-    {type}
-    {placeholder}
-    required
-/> -->
-
 <input
     bind:value={input_text}
     {name}
@@ -28,4 +19,17 @@
         }
     }}
 />
+
+<style> 
+    input {
+       border: none;
+       background: transparent;
+       font-size: 20px;
+       font-weight: 500;
+       color: var(--primary);
+
+       /* no border on typing */
+       outline: none;
+    }
+</style>
 

@@ -8,7 +8,6 @@
 
 	const searchContext = getContext("SearchContext");
 	
-	
 	function openBookPage(id) {
 		goto(`/books/${id}`);
 		
@@ -24,15 +23,43 @@
 		books = await response.json();
 	}
 
-	async function searchBooks() {
+	async function searchBooks(saveHistory = true) {
 		const response = await fetch("/api/books/searchInAllFields?" + encodeURIComponent(searchContext.searchText));
 		books = await response.json();
+
+		//change URL
+		if (saveHistory){
+			//href tells the browser to navigate to that page and changes the url
+			//and creates browser history entry
+			//location = the current pages url objects
+			window.location.href = "/books?text=" + encodeURIComponent(searchContext.searchText)
+		}
 	}
 	
-	onMount(async () => {
-		// const response = await fetch("/api/books");
-		// books = await response.json();
-		getAllBooks();
+	onMount(() => {
+		async function restorePage () {
+			// const response = await fetch("/api/books");
+			// books = await response.json();
+			
+			// recreate page from history or bookmark
+			const params = new URLSearchParams(window.location.search);
+			searchContext.searchText = params.get("text") || "";
+			
+			if (searchContext.searchText) {
+				await searchBooks(false);
+			}
+			else {
+				getAllBooks();
+			}
+		}
+		window.addEventListener("popstate", restorePage);
+
+		//restore bookmark
+		restorePage();
+
+		return () => {
+			window.addEventListener("popstate", restorePage);
+		}
 	});
 
 	$effect(() => {

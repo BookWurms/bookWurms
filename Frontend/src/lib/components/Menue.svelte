@@ -54,7 +54,7 @@
 				z-index: 3;
     }
 
-    /* closing X button moves to the top rightof the menue */
+    /* closing X button moves to the top right of the menue */
     .sideMenueCloseButton {
         display:         flex;
         align-items:     center;
