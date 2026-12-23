@@ -1,17 +1,37 @@
 
 <script>
-	import favicon from "#lib/assets/favicon.svg";
+	import { onMount } from "svelte";
+	import { setContext } from "svelte";
+
+	import { page } from "$app/state";
+
+	import favicon from "#lib/assets/pinkyNoCircle.png";
 	import Colours from "#lib/components/colours/Colours.svelte"
+	import SearchBar from "../lib/components/search/Searchbar.svelte"
 	import Menue from "../lib/components/Menue.svelte";
 	import Header from "#lib/components/header/Header.svelte";
-	import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
+  	import { goto } from "$app/navigation";
 
 	/** @type {{children: import('svelte').Snippet}} */
 	let { children } = $props();
 
 	// state of hidden side menue
 	let menueOpen = $state(false);
+
+	//searchbar 
+	//set context for individual pages' search behaviour
+	//name Context and declare all from in here that I want to be exposed to the other pages
+	//these are properties ofthis object and can be called like object.property
+	let searchContext = $state({
+		searchText: "",
+		enterKey: 0,
+	});
+	//setting context as variable SearchContext, to be called in the calling code
+	setContext("SearchContext",searchContext);
+
+	$effect(() => {
+		console.log("input layout ",searchContext.searchText)
+	});
 </script>
 
 <svelte:head>
@@ -25,6 +45,16 @@
 <main class:menueOpen={menueOpen}>
 	<!-- Header -->
 	<Header />
+
+	<!-- using global searchbar -->
+	<!-- only on certain pages available -->
+	{#if page.url.pathname !== "/" && page.url.pathname !== "/login"}
+		<SearchBar 
+			bind:search_text = {searchContext.searchText}
+			bind:enter_key = {searchContext.enterKey}
+		/>
+	{/if}
+	
 	{@render children()}
 </main>
 
@@ -39,4 +69,5 @@
 		margin-left: 250px;
 	}
 
+	/* main.home */
 </style>

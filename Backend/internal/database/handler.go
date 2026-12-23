@@ -8,6 +8,7 @@ import (
 
 	"fmt"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"reflect"
 
@@ -129,10 +130,30 @@ func SearchBooklistInAnyField(datasbase *gorm.DB) gin.HandlerFunc {
 		var booklist []Book
 
 		field := webpage_context.Query("field")
-		search_text := webpage_context.Query(("search_text"))
+		search_text := webpage_context.Query("search_text")
 		log.Println("handler.go:SearchBookListInAnyField()", field, search_text)
 		datasbase.Where(field+"= ?", search_text).Find(&booklist) //FIXME: field+"= ?" is a potential SQL injection
 		//format result to JSON)
+		webpage_context.JSON(200, booklist)
+	}
+}
+
+// get all books where any field matches the search text
+func SearchBooklistInAllFields(database *gorm.DB) gin.HandlerFunc {
+	return func(webpage_context *gin.Context) {
+		var booklist []Book
+		search_text, search_error := url.QueryUnescape(webpage_context.Request.URL.RawQuery)
+		//wildcards for LIKE select in database fields, so it looks INSIDE the whole content
+		search_text = "%" + search_text + "%"
+		if search_error != nil {
+			webpage_context.JSON(http.StatusBadRequest, gin.H{"error": "Invalid search text"})
+			return
+		}
+
+		log.Println("handler.go:SearchBooklistInAllFields: ", search_text)
+
+		// search in three fields, not exact spelling, not case sensitive LIKE
+		database.Where("Author ILIKE ? OR Title ILIKE ? OR ISBN ILIKE ? ", search_text, search_text, search_text).Find((&booklist))
 		webpage_context.JSON(200, booklist)
 	}
 }
