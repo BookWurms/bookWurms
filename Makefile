@@ -82,9 +82,9 @@ go-test-verbose: go-test
 .PHONY: node-modules-install-local
 # ---------------------------------------------------------------------------
 
-# install Frontend2/node_modules on the host so the Svelte VS Code extension works
+# install Frontend/node_modules on the host so the Svelte VS Code extension works
 node-modules-install-local: $(NODE_DIR)/bin/node
-	cd Frontend2/ && PATH="$(NODE_BIN):$$PATH" npm ci
+	cd Frontend/ && PATH="$(NODE_BIN):$$PATH" npm ci
 
 # download Node into ./.node (linux x64, no sudo needed)
 $(NODE_DIR)/bin/node:
@@ -121,7 +121,7 @@ help:
 	@echo "  go-tidy                    - run:     go mod tidy"
 	@echo "  go-test                    - run:     go test ./..."
 	@echo "  go-test-verbose            - run:     go test -v -count=1 ./..."
-	@echo "  node-modules-install-local - install: local Node + Frontend2/node_modules"
+	@echo "  node-modules-install-local - install: local Node + Frontend/node_modules"
 	@echo "  init-git-hooks             - install: git hooks: checks on commit/push"
 	@echo "  pre-commit-checks          - run:     checks on pre-commit"
 	@echo "  pre-push-checks            - run:     checks on pre-push"
