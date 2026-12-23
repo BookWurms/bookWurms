@@ -41,10 +41,14 @@ func TestBookExample(t *testing.T) {
 	}
 	expected := Book{Key: "/works/OL893414W",
 		Title: "Dune", Authors: []string{"Frank Herbert"},
-		FirstPublishYear: 1965, CoverID: 11481354, EditionCount: 155,
+		FirstPublishYear: 1965, CoverID: 11481354,
 		DescriptionString: duneDescription}
 
-	if !reflect.DeepEqual(books[0], expected) {
-		t.Fatalf("Expected first book to be:\n%+v not:\n%+v", expected, books[0])
+	// EditionCount changes whenever Open Library adds editions, so don't compare it
+	got := books[0]
+	got.EditionCount = 0
+
+	if !reflect.DeepEqual(got, expected) {
+		t.Fatalf("Expected first book to be:\n%+v not:\n%+v", expected, got)
 	}
 }
