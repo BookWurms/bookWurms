@@ -89,7 +89,7 @@ services:
   caddy-frontend:
     logging: *default-logging
     build:
-      context: ./Frontend2
+      context: ./Frontend
       target: prod
     restart: unless-stopped
 
@@ -113,14 +113,14 @@ services:
   vite-frontend-dev:
     profiles: [ "dev" ]
     build:
-      context: ./Frontend2
+      context: ./Frontend
       target: dev
     environment:
       API_TARGET: http://go-backend:50000
 
     volumes:
-      - ./Frontend2/src:/app/src
-      - ./Frontend2/static:/app/static
+      - ./Frontend/src:/app/src
+      - ./Frontend/static:/app/static
 
     networks:
       - caddy_network
