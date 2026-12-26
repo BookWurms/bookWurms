@@ -15,13 +15,13 @@
 	// using global searchbar context
 	const searchContext = getContext("SearchContext");
 	$effect(() => {
-		console.log("input page ", searchContext.searchText);
+		console.trace("searchContext.searchText: ", searchContext.searchText);
 	})
 
 	//no ordinary if, as we need to get on-the-spot changes
 	$effect(() => {
 		if (searchContext.enterKey)
-			console.trace("page: if searchContext.enterKey", searchContext.searchText);
+			console.trace("searchContext.searchText: ", searchContext.searchText);
 	})
 	
 	function login() {

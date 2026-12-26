@@ -2,13 +2,11 @@
     import InputField from "#lib/components/input/InputField.svelte";
     import SubmitButton from "../buttons/SubmitButton.svelte";
     import Icon from "../misc/icon.svelte";
-    // import SearchBooks from "#lib/components/search-bars/SearchBooks.svelte";
-    // let { input_text = $bindable(""), onSearch } = $props();
+
     let { search_text = $bindable(""), enter_key = $bindable(false) } = $props();
-    // let { enter_key = $bindable(false) } = $props();
 
     $effect(() => {
-        // console.log("Searchbar.svelte ", search_text);
+        //trace for file and line
         console.trace(search_text);
     })
 </script>
@@ -30,10 +28,6 @@
 
 <style>
     .SearchBar {
-        /* margin-bottom: 25px; */
-        /* margin-inline: auto; */
-        /* margin-left: auto; */
-        /* margin-right: auto; */
 
         width: fit-content;
 
