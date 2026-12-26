@@ -61,7 +61,8 @@
 	<div class="Search">
 		<!-- using global searchbar -->
 		<!-- only on certain pages available -->
-		{#if page.url.pathname !== "/" && page.url.pathname !== "/login" && page.url.pathname !== "/terms"}
+		{#if page.url.pathname !== "/" && page.url.pathname !== "/login" 
+			&& page.url.pathname !== "/imprint" && page.url.pathname !== "/privacy" && page.url.pathname !== "/terms"}
 			<SearchBar 
 				bind:search_text = {searchContext.searchText}
 				bind:enter_key = {searchContext.enterKey}

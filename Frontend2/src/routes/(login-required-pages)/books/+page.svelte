@@ -73,6 +73,12 @@
 		}
 	})
 </script>
+
+<svelte:head>
+	<title>
+		Book search for '{searchContext.searchText}''
+	</title>
+</svelte:head>
 	
 <!-- Hand into grid our searched for book list -->
 <!-- <BookGrid buttonOnClicked={openBookPage} /> -->
