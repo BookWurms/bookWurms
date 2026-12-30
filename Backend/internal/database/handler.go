@@ -123,21 +123,6 @@ func GetFieldsTagedSearchable() gin.HandlerFunc {
 	}
 }
 
-// get all books that match text within field
-func SearchBooklistInAnyField(datasbase *gorm.DB) gin.HandlerFunc {
-	return func(webpage_context *gin.Context) {
-
-		var booklist []Book
-
-		field := webpage_context.Query("field")
-		search_text := webpage_context.Query("search_text")
-		log.Println("handler.go:SearchBookListInAnyField()", field, search_text)
-		datasbase.Where(field+"= ?", search_text).Find(&booklist) //FIXME: field+"= ?" is a potential SQL injection
-		//format result to JSON)
-		webpage_context.JSON(200, booklist)
-	}
-}
-
 // get all books where any field of Author, Title or ISBN matches the search text
 func SearchBooklistInAllFields(database *gorm.DB) gin.HandlerFunc {
 	return func(webpage_context *gin.Context) {

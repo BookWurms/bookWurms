@@ -1,13 +1,9 @@
 <!-- call async function to get database results via /api/books/search -->
 <script>
-    // let { optionField, search_text, booksFound = $bindable([]) } = $props();
     let { searchText, booksFound = $bindable([]) } = $props();
-    //change to expose to other components 
-    // export {searchForBooks};
-
+    
     //search for text inside field in books
-    //change for reusable component
-    // async function searchForBooks() {
+    //export to make it a reusable component and expose to other components
     export async function searchForBooks() {
         console.log(searchText);
         const response = await fetch(
