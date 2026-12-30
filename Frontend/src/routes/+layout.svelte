@@ -3,6 +3,7 @@
 	import { onMount } from "svelte";
 	import { setContext } from "svelte";
 
+	//for checking which page we are on, so to display search bar or not
 	import { page } from "$app/state";
 
 	import favicon from "#lib/assets/pinkyNoCircle.png";
@@ -30,7 +31,7 @@
 	setContext("SearchContext",searchContext);
 
 	$effect(() => {
-		console.log("input layout ",searchContext.searchText)
+		console.trace("searchContext.searchText: ",searchContext.searchText)
 	});
 </script>
 
@@ -46,14 +47,18 @@
 	<!-- Header -->
 	<Header />
 
-	<!-- using global searchbar -->
-	<!-- only on certain pages available -->
-	{#if page.url.pathname !== "/" && page.url.pathname !== "/login"}
-		<SearchBar 
-			bind:search_text = {searchContext.searchText}
-			bind:enter_key = {searchContext.enterKey}
-		/>
-	{/if}
+	<div class="Search">
+		<!-- using global searchbar -->
+		<!-- only on certain pages available -->
+		{#if page.url.pathname !== "/" && 
+			page.url.pathname !== "/login" && 
+			page.url.pathname !== "/imprint" && page.url.pathname !== "/privacy" && page.url.pathname !== "/terms"}
+			<SearchBar 
+				bind:search_text = {searchContext.searchText}
+				bind:enter_key = {searchContext.enterKey}
+			/>
+		{/if}
+	</div>
 	
 	{@render children()}
 </main>
@@ -67,6 +72,14 @@
 
 	main.menueOpen {
 		margin-left: 250px;
+	}
+
+	.Search {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0px;
+		margin-bottom: 25px;
 	}
 
 	/* main.home */

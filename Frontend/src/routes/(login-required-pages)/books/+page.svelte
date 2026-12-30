@@ -32,8 +32,7 @@
 			//href tells the browser to navigate to that page and changes the url
 			//and creates browser history entry
 			//location = the current pages url objects
-			window.location.href = "/books?text=" + encodeURIComponent(searchContext.searchText)
-		}
+			window.location.href = "/books?searchbartext=" + encodeURIComponent(searchContext.searchText)		}
 	}
 	
 	onMount(() => {
@@ -43,8 +42,7 @@
 			
 			// recreate page from history or bookmark
 			const params = new URLSearchParams(window.location.search);
-			searchContext.searchText = params.get("text") || "";
-			
+			searchContext.searchText = params.get("searchbartext") || "";			
 			if (searchContext.searchText) {
 				await searchBooks(false);
 			}
@@ -73,7 +71,13 @@
 		}
 	})
 </script>
-	
+
+<svelte:head>
+	<title>
+		Book search for '{searchContext.searchText}''
+	</title>
+</svelte:head>
+
 <!-- Hand into grid our searched for book list -->
 <!-- <BookGrid buttonOnClicked={openBookPage} /> -->
 <BookSearchedForGrid { books } buttonOnClicked={openBookPage} />
